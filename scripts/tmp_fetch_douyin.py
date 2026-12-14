@@ -73,17 +73,23 @@ def save_meta(item, source):
     log('META:', json.dumps(meta, ensure_ascii=False))
     return meta
 
-def extract_item_from_any(data):
+def aweme_matches(item, vid):
+    aid = str(item.get('aweme_id') or '')
+    if not aid:
+        return True  # can't tell
+    return aid == str(vid)
+
+def extract_item_from_any(data, vid=None):
     """Recursively find an aweme-like object."""
     def find_aweme(obj, depth=0):
         if depth > 12:
             return None
         if isinstance(obj, dict):
             if 'aweme_id' in obj and ('video' in obj or 'desc' in obj):
-                vid = obj.get('video') or {}
-                # make sure it looks real
-                if vid.get('play_addr') or vid.get('download_addr') or vid.get('bit_rate'):
-                    return obj
+                v = obj.get('video') or {}
+                if v.get('play_addr') or v.get('download_addr') or v.get('bit_rate'):
+                    if vid is None or aweme_matches(obj, vid):
+                        return obj
             for k in ['aweme_detail', 'aweme', 'item', 'aweme_info']:
                 if k in obj and isinstance(obj[k], dict):
                     r = find_aweme(obj[k], depth+1)
@@ -94,11 +100,54 @@ def extract_item_from_any(data):
                 r = find_aweme(v, depth+1)
                 if r: return r
         elif isinstance(obj, list):
-            for v in obj[:20]:
+            for v in obj[:30]:
                 r = find_aweme(v, depth+1)
                 if r: return r
         return None
-    return find_aweme(data)
+    # First pass: prefer exact match
+    if vid:
+        r = find_aweme(data)
+        if r: return r
+    # Second pass: any aweme
+    def find_any(obj, depth=0):
+        if depth > 12:
+            return None
+        if isinstance(obj, dict):
+            if 'aweme_id' in obj and ('video' in obj or 'desc' in obj):
+                v = obj.get('video') or {}
+                if v.get('play_addr') or v.get('download_addr') or v.get('bit_rate'):
+                    return obj
+            for k in ['aweme_detail', 'aweme', 'item', 'aweme_info']:
+                if k in obj and isinstance(obj[k], dict):
+                    r = find_any(obj[k], depth+1)
+                    if r: return r
+            for k, v in obj.items():
+                if k in ('video', 'author', 'music', 'statistics', 'share_info'):
+                    continue
+                r = find_any(v, depth+1)
+                if r: return r
+        elif isinstance(obj, list):
+            for v in obj[:30]:
+                r = find_any(v, depth+1)
+                if r: return r
+        return None
+    return find_any(data)
+
+async def try_download_item(item, vid, out_dir, source):
+    out_path = os.path.join(out_dir, f'{vid}.mp4')
+    save_meta(item, source)
+    ordered = pick_best_url(item)
+    log(f'Found {len(ordered)} candidate URLs')
+    for i,(src,u,br,w,h) in enumerate(ordered):
+        try:
+            log(f'Trying candidate {i} src={src} br={br} {w}x{h} url={u[:160]}')
+            ok = download_url(u, out_path, headers={'Referer': 'https://www.douyin.com/'})
+            if ok:
+                log('DOWNLOADED OK')
+                return True
+        except Exception as e:
+            log(f'  failed: {e}')
+    return False
 
 async def main_async():
     vid = VID
@@ -128,29 +177,27 @@ async def main_async():
             u = resp.url
             ct = (resp.headers.get('content-type') or '').lower()
             try:
-                if any(x in u for x in ['iteminfo', 'aweme/detail', 'aweme/v1/web/aweme', '/aweme/v1/play']):
-                    if 'json' in ct or 'text' in ct or 'javascript' in ct or resp.status == 200:
-                        try:
-                            text = await resp.text()
-                            if text and len(text) < 5_000_000:
-                                try:
-                                    data = json.loads(text)
-                                    captured['api_responses'].append({'url': u, 'data': data})
-                                    log('CAPTURED API JSON:', u[:180], 'len=', len(text))
-                                except Exception:
-                                    if '"aweme_id"' in text or '"play_addr"' in text:
-                                        captured['api_responses'].append({'url': u, 'text': text[:500000]})
-                                        log('CAPTURED API TEXT:', u[:180], 'len=', len(text))
-                        except Exception as e:
-                            log('  read err:', e)
-                # catch video/media responses
-                if ('video' in ct or 'douyinvod' in u or 'ixigua' in u or 
+                if any(x in u for x in ['iteminfo', 'aweme/detail', 'aweme/v1/web/aweme', '/aweme/v1/play', 'aweme/v1/web/tab/feed']):
+                    try:
+                        text = await resp.text()
+                        if text and len(text) < 5_000_000:
+                            try:
+                                data = json.loads(text)
+                                captured['api_responses'].append({'url': u, 'data': data})
+                                log('CAPTURED API JSON:', u[:180], 'len=', len(text))
+                            except Exception:
+                                if '"aweme_id"' in text or '"play_addr"' in text:
+                                    captured['api_responses'].append({'url': u, 'text': text[:500000]})
+                                    log('CAPTURED API TEXT:', u[:180], 'len=', len(text))
+                    except Exception as e:
+                        log('  read err:', e)
+                if ('video' in ct or 'douyinvod' in u or 'ixigua' in u or
                     ('mime_type=video' in u) or ('/aweme/v1/play/' in u)):
                     captured['media_urls'].append({'url': u, 'ct': ct, 'status': resp.status})
                     if resp.status in (200, 206):
                         video_response_urls.append(u)
                     log('MEDIA RESPONSE:', resp.status, ct[:40], u[:200])
-            except Exception as e:
+            except Exception:
                 pass
 
         page.on('response', handle_response)
@@ -165,8 +212,8 @@ async def main_async():
             log('goto error:', e)
         await page.wait_for_timeout(4000)
 
-        # try to dismiss modals
-        for sel in ['button:has-text("我知道了")', 'button:has-text("关闭")', '[class*="close"]', '.dy-account-close']:
+        # dismiss modals
+        for sel in ['button:has-text("我知道了")', 'button:has-text("关闭")', '[class*="close"]', '.dy-account-close', '#verify-bar-close']:
             try:
                 el = await page.query_selector(sel)
                 if el and await el.is_visible():
@@ -175,7 +222,6 @@ async def main_async():
             except Exception:
                 pass
 
-        # scroll a bit and wait
         try:
             await page.mouse.wheel(0, 500)
             await page.wait_for_timeout(2000)
@@ -197,18 +243,16 @@ async def main_async():
             except Exception as e:
                 log(f'{name} extract error:', e)
 
-        # get video src
+        # collect video src / perf
         try:
             video_src = await page.evaluate("""() => {
                 const vids = Array.from(document.querySelectorAll('video'));
                 for (const v of vids) {
                     const s = v.src || v.currentSrc;
-                    if (s && s.startsWith('http')) return s;
+                    if (s && s.startsWith('http') && !s.startsWith('blob:')) return s;
                 }
                 const sources = Array.from(document.querySelectorAll('video source'));
-                for (const s of sources) {
-                    if (s.src && s.src.startsWith('http')) return s.src;
-                }
+                for (const s of sources) { if (s.src && s.src.startsWith('http')) return s.src; }
                 return null;
             }""")
             if video_src:
@@ -217,97 +261,224 @@ async def main_async():
         except Exception as e:
             log('video src error:', e)
 
-        # perf entries
         try:
             urls = await page.evaluate("""() => performance.getEntriesByType('resource').map(e => e.name).filter(u => /douyinvod|ixigua|mime_type=video|\/play\//.test(u))""")
             if urls:
                 captured['perf_media_urls'] = urls[:30]
                 log('Perf media URLs:', len(urls))
-                for u in urls[:5]:
-                    log('  ', u[:220])
+                for u in urls[:5]: log('  ', u[:220])
         except Exception as e:
             log('perf error:', e)
 
-        # If no luck, try clicking play
-        if not captured.get('api_responses') and not captured.get('video_src') and not video_response_urls:
-            log('Trying to click play...')
-            for sel in ['.xgplayer-start', '.xgplayer-play', 'xg-start', '.xgplayer', 'video']:
-                try:
-                    el = await page.query_selector(sel)
-                    if el:
-                        box = await el.bounding_box()
-                        if box:
-                            await page.mouse.click(box['x'] + box['width']/2, box['y'] + box['height']/2)
-                            await page.wait_for_timeout(3000)
-                            log('Clicked', sel)
-                            break
-                except Exception:
-                    pass
-            # re-check
+        # Try to get item from API responses captured so far (ONLY matching vid)
+        def find_matching_item():
+            for resp in captured.get('api_responses', []):
+                data = resp.get('data')
+                if not data and resp.get('text'):
+                    try: data = json.loads(resp['text'])
+                    except Exception: continue
+                if not data: continue
+                # direct item_list
+                for it in (data.get('item_list') or []):
+                    if aweme_matches(it, vid):
+                        v = it.get('video') or {}
+                        if v.get('play_addr') or v.get('download_addr') or v.get('bit_rate'):
+                            return it
+                # aweme_detail
+                ad = data.get('aweme_detail')
+                if isinstance(ad, dict) and aweme_matches(ad, vid):
+                    v = ad.get('video') or {}
+                    if v.get('play_addr') or v.get('download_addr') or v.get('bit_rate'):
+                        return ad
+                # recursive
+                it = extract_item_from_any(data, vid=vid)
+                if it and aweme_matches(it, vid):
+                    return it
+            # also try globals
+            for k in ['router_data', 'initial_state', 'sigi_state', 'render_data']:
+                v = captured.get(k)
+                if not v: continue
+                try: data = json.loads(v)
+                except Exception: continue
+                it = extract_item_from_any(data, vid=vid)
+                if it and aweme_matches(it, vid):
+                    return it
+            return None
+
+        item = find_matching_item()
+        if item:
+            log('Found matching item from Strategy A')
+            if await try_download_item(item, vid, out_dir, 'playwright_desktop'):
+                await context.close(); await browser.close(); return 0
+
+        # Strategy A2: use browser context to fetch iteminfo API directly
+        log('=== Strategy A2: fetch iteminfo from browser context ===')
+        for api_url in [
+            f'https://www.iesdouyin.com/web/api/v2/aweme/iteminfo/?item_ids={vid}',
+            f'https://www.douyin.com/aweme/v1/web/aweme/detail/?aweme_id={vid}&aid=6383&version_name=23.5.0&device_platform=webapp&pc_client_type=1&cookie_enabled=true&screen_width=1366&screen_height=768&browser_language=zh-CN&browser_platform=Win32&browser_name=Chrome&browser_version=131.0.0.0',
+        ]:
             try:
-                video_src = await page.evaluate("""() => {
-                    const vids = Array.from(document.querySelectorAll('video'));
-                    for (const v of vids) {
-                        const s = v.src || v.currentSrc;
-                        if (s && s.startsWith('http') && !s.startsWith('blob:')) return s;
+                result = await page.evaluate("""async (url) => {
+                    try {
+                        const r = await fetch(url, {credentials: 'include'});
+                        const t = await r.text();
+                        return {status: r.status, len: t.length, text: t.slice(0, 500000)};
+                    } catch(e) {
+                        return {error: String(e)};
                     }
-                    return null;
-                }""")
-                if video_src:
-                    captured['video_src_after_click'] = video_src
-                    log('Got video src after click:', video_src[:200])
-            except Exception:
-                pass
-            try:
-                urls = await page.evaluate("""() => performance.getEntriesByType('resource').map(e => e.name).filter(u => /douyinvod|ixigua|mime_type=video|\/play\//.test(u))""")
-                if urls:
-                    captured['perf_media_urls_after'] = urls[:30]
-                    log('Perf media URLs after click:', len(urls))
-            except Exception:
-                pass
+                }""", api_url)
+                log('fetch result for', api_url[:100], '-> status=', result.get('status'), 'len=', result.get('len'), 'err=', result.get('error'))
+                if result.get('text'):
+                    try:
+                        data = json.loads(result['text'])
+                        captured['api_responses'].append({'url': api_url, 'data': data})
+                        # save for debug
+                        with open(os.path.join(out_dir, 'api_fetch.json'), 'w') as f:
+                            json.dump(data, f, ensure_ascii=False)[:0]
+                        with open(os.path.join(out_dir, 'api_fetch.json'), 'w') as f:
+                            json.dump(data, f, ensure_ascii=False)
+                    except Exception as e:
+                        log('  json parse error:', e)
+                        with open(os.path.join(out_dir, 'api_fetch_raw.txt'), 'w') as f:
+                            f.write(result['text'][:200000])
+            except Exception as e:
+                log('page.evaluate fetch error:', e)
+
+        item = find_matching_item()
+        if item:
+            log('Found matching item from Strategy A2')
+            if await try_download_item(item, vid, out_dir, 'playwright_fetch_api'):
+                await context.close(); await browser.close(); return 0
 
         # Strategy B: mobile share page
-        if not captured.get('api_responses') and not captured.get('video_src') and not captured.get('video_src_after_click') and not video_response_urls:
-            log('=== Strategy B: mobile share page ===')
-            share_url = f'https://www.iesdouyin.com/share/video/{vid}/'
-            try:
-                await page.goto(share_url, wait_until='domcontentloaded', timeout=60000)
-                await page.wait_for_timeout(5000)
-            except Exception as e:
-                log('share goto error:', e)
+        log('=== Strategy B: mobile share page ===')
+        share_url = f'https://www.iesdouyin.com/share/video/{vid}/'
+        try:
+            await page.goto(share_url, wait_until='domcontentloaded', timeout=60000)
+        except Exception as e:
+            log('share goto error:', e)
+        await page.wait_for_timeout(5000)
 
-            for expr, name in [
-                ("() => { try { const s = document.getElementById('RENDER_DATA'); return s ? decodeURIComponent(s.textContent) : null; } catch(e){ return null; } }", 'share_render_data'),
-                ("() => { try { return JSON.stringify(window._ROUTER_DATA); } catch(e){ return null; } }", 'share_router_data'),
-            ]:
-                try:
-                    val = await page.evaluate(expr)
-                    if val and len(val) > 50:
-                        captured[name] = val
-                        log(f'Got {name}, len={len(val)}')
-                except Exception:
-                    pass
+        # try click play
+        for sel in ['.xgplayer-start', '.xgplayer-play', 'xg-start', 'video', '.play-button', '[class*="play"]']:
             try:
-                video_src = await page.evaluate("""() => {
-                    const vids = Array.from(document.querySelectorAll('video'));
-                    for (const v of vids) {
-                        const s = v.src || v.currentSrc;
-                        if (s && s.startsWith('http') && !s.startsWith('blob:')) return s;
+                el = await page.query_selector(sel)
+                if el:
+                    box = await el.bounding_box()
+                    if box:
+                        await page.mouse.click(box['x'] + box['width']/2, box['y'] + box['height']/2)
+                        log('Clicked', sel)
+                        await page.wait_for_timeout(3000)
+                        break
+            except Exception:
+                pass
+
+        # extract globals
+        for expr, name in [
+            ("() => { try { const s = document.getElementById('RENDER_DATA'); return s ? decodeURIComponent(s.textContent) : null; } catch(e){ return null; } }", 'share_render_data'),
+            ("() => { try { return JSON.stringify(window._ROUTER_DATA); } catch(e){ return null; } }", 'share_router_data'),
+            ("() => { try { return JSON.stringify(window.__INITIAL_STATE__); } catch(e){ return null; } }", 'share_initial_state'),
+        ]:
+            try:
+                val = await page.evaluate(expr)
+                if val and len(val) > 50:
+                    captured[name] = val
+                    log(f'Got {name}, len={len(val)}')
+            except Exception:
+                pass
+
+        # video src
+        try:
+            video_src = await page.evaluate("""() => {
+                const vids = Array.from(document.querySelectorAll('video'));
+                for (const v of vids) {
+                    const s = v.src || v.currentSrc;
+                    if (s && s.startsWith('http') && !s.startsWith('blob:')) return s;
+                }
+                return null;
+            }""")
+            if video_src:
+                captured['share_video_src'] = video_src
+                log('Got share video src:', video_src[:200])
+        except Exception:
+            pass
+
+        try:
+            urls = await page.evaluate("""() => performance.getEntriesByType('resource').map(e => e.name).filter(u => /douyinvod|ixigua|mime_type=video|\/play\//.test(u))""")
+            if urls:
+                captured['share_perf_media_urls'] = urls[:30]
+                log('Share perf media URLs:', len(urls))
+                for u in urls[:5]: log('  ', u[:220])
+        except Exception:
+            pass
+
+        # Try A2-style fetch from share page context too
+        log('=== Strategy B2: fetch iteminfo from share page context ===')
+        for api_url in [
+            f'https://www.iesdouyin.com/web/api/v2/aweme/iteminfo/?item_ids={vid}',
+        ]:
+            try:
+                result = await page.evaluate("""async (url) => {
+                    try {
+                        const r = await fetch(url, {credentials: 'include'});
+                        const t = await r.text();
+                        return {status: r.status, len: t.length, text: t.slice(0, 500000)};
+                    } catch(e) {
+                        return {error: String(e)};
                     }
-                    return null;
-                }""")
-                if video_src:
-                    captured['share_video_src'] = video_src
-                    log('Got share video src:', video_src[:200])
-            except Exception:
-                pass
-            try:
-                urls = await page.evaluate("""() => performance.getEntriesByType('resource').map(e => e.name).filter(u => /douyinvod|ixigua|mime_type=video|\/play\//.test(u))""")
-                if urls:
-                    captured['share_perf_media_urls'] = urls[:30]
-                    log('Share perf media URLs:', len(urls))
-            except Exception:
-                pass
+                }""", api_url)
+                log('fetch result for', api_url[:100], '-> status=', result.get('status'), 'len=', result.get('len'), 'err=', result.get('error'))
+                if result.get('text'):
+                    try:
+                        data = json.loads(result['text'])
+                        captured['api_responses'].append({'url': api_url, 'data': data})
+                        with open(os.path.join(out_dir, 'api_fetch_share.json'), 'w') as f:
+                            json.dump(data, f, ensure_ascii=False)
+                    except Exception as e:
+                        log('  json parse error:', e)
+            except Exception as e:
+                log('page.evaluate fetch error:', e)
+
+        item = find_matching_item()
+        if item:
+            log('Found matching item from Strategy B')
+            if await try_download_item(item, vid, out_dir, 'playwright_share'):
+                await context.close(); await browser.close(); return 0
+
+        # Try direct video URLs (only if we have them)
+        out_path = os.path.join(out_dir, f'{vid}.mp4')
+        direct_candidates = []
+        for k in ['video_src', 'share_video_src']:
+            u = captured.get(k)
+            if u and u.startswith('http'):
+                direct_candidates.append(u)
+        for u in video_response_urls:
+            if u not in direct_candidates:
+                direct_candidates.append(u)
+        for k in ['perf_media_urls', 'share_perf_media_urls']:
+            for u in (captured.get(k) or []):
+                if u not in direct_candidates:
+                    direct_candidates.append(u)
+        seen = set()
+        uniq = []
+        for u in direct_candidates:
+            if u not in seen:
+                seen.add(u); uniq.append(u)
+
+        if uniq:
+            log('Trying direct video URLs as last resort...')
+            for u in uniq:
+                try:
+                    for try_url in [nowm(u), u]:
+                        log('Trying direct URL:', try_url[:200])
+                        ok = download_url(try_url, out_path, headers={'Referer': 'https://www.douyin.com/'})
+                        if ok:
+                            with open(os.path.join(out_dir, 'meta_playwright.json'), 'w') as f:
+                                json.dump({'source': 'direct_video_url', 'url': try_url[:1000], 'original': u[:1000], 'warning': 'downloaded without matching aweme metadata'}, f, ensure_ascii=False, indent=2)
+                            log('Downloaded from direct URL')
+                            await context.close(); await browser.close(); return 0
+                except Exception as e:
+                    log('  direct URL failed:', e)
 
         # save debug
         debug = {}
@@ -320,129 +491,23 @@ async def main_async():
                 debug[k] = v
         with open(os.path.join(out_dir, 'playwright_debug.json'), 'w') as f:
             json.dump(debug, f, ensure_ascii=False, indent=2)
-
-        # save large blobs
-        for k in ['render_data', 'share_render_data', 'router_data', 'share_router_data', 'initial_state', 'sigi_state']:
+        for k in ['render_data', 'share_render_data', 'router_data', 'share_router_data', 'initial_state', 'sigi_state', 'share_initial_state']:
             v = captured.get(k)
             if isinstance(v, str) and len(v) > 50:
                 with open(os.path.join(out_dir, f'{k}.txt'), 'w') as f:
                     f.write(v)
 
-        # Try to extract item from captured API responses
-        item = None
-        for resp in captured.get('api_responses', []):
-            data = resp.get('data')
-            if not data and resp.get('text'):
-                try:
-                    data = json.loads(resp['text'])
-                except Exception:
-                    continue
-            if not data:
-                continue
-            items = (data.get('item_list') or [])
-            if not items:
-                aweme = data.get('aweme_detail')
-                if aweme:
-                    items = [aweme]
-            if items:
-                item = items[0]
-                log('Found item from captured API')
-                break
-            # recursive search
-            item = extract_item_from_any(data)
-            if item:
-                log('Found item via recursive search in API response')
-                break
-
-        # Try to extract from globals
-        if not item:
-            for k in ['router_data', 'initial_state', 'sigi_state', 'share_router_data', 'render_data', 'share_render_data']:
-                v = captured.get(k)
-                if not v:
-                    continue
-                try:
-                    data = json.loads(v)
-                except Exception:
-                    continue
-                item = extract_item_from_any(data)
-                if item:
-                    log(f'Found item from {k}')
-                    break
-
-        # Try direct video URLs
-        out_path = os.path.join(out_dir, f'{vid}.mp4')
-        direct_candidates = []
-        for k in ['video_src', 'video_src_after_click', 'share_video_src']:
-            u = captured.get(k)
-            if u and u.startswith('http'):
-                direct_candidates.append(u)
-        for u in video_response_urls:
-            if u not in direct_candidates:
-                direct_candidates.append(u)
-        for k in ['perf_media_urls', 'perf_media_urls_after', 'share_perf_media_urls']:
-            for u in (captured.get(k) or []):
-                if u not in direct_candidates:
-                    direct_candidates.append(u)
-
-        # Dedup
-        seen = set()
-        uniq = []
-        for u in direct_candidates:
-            if u not in seen:
-                seen.add(u)
-                uniq.append(u)
-
-        if not item and uniq:
-            log('No item but have direct video URLs, trying them...')
-            for u in uniq:
-                try:
-                    # try nowm version first
-                    for try_url in [nowm(u), u]:
-                        log('Trying direct URL:', try_url[:200])
-                        ok = download_url(try_url, out_path, headers={'Referer': 'https://www.douyin.com/'})
-                        if ok:
-                            with open(os.path.join(out_dir, 'meta_playwright.json'), 'w') as f:
-                                json.dump({'source': 'direct_video_url', 'url': try_url[:1000], 'original': u[:1000]}, f, ensure_ascii=False, indent=2)
-                            log('Downloaded from direct URL')
-                            await context.close()
-                            await browser.close()
-                            return 0
-                except Exception as e:
-                    log('  direct URL failed:', e)
-
-        if not item:
-            log('No item found from playwright capture')
-            # dump page title and url for debug
-            try:
-                log('Final page URL:', page.url)
-                log('Final page title:', await page.title())
-            except Exception:
-                pass
-            await context.close()
-            await browser.close()
-            return 2
-
-        save_meta(item, 'playwright_capture')
-        ordered = pick_best_url(item)
-        log(f'Found {len(ordered)} candidate URLs')
-        for i,(src,u,br,w,h) in enumerate(ordered):
-            try:
-                log(f'Trying candidate {i} src={src} br={br} {w}x{h} url={u[:160]}')
-                ok = download_url(u, out_path, headers={'Referer': 'https://www.douyin.com/'})
-                if ok:
-                    log('DOWNLOADED OK')
-                    await context.close()
-                    await browser.close()
-                    return 0
-            except Exception as e:
-                log(f'  failed: {e}')
-                traceback.print_exc()
+        try:
+            log('Final page URL:', page.url)
+            log('Final page title:', await page.title())
+        except Exception:
+            pass
 
         await context.close()
         await browser.close()
 
-    log('ALL DOWNLOAD CANDIDATES FAILED')
-    return 3
+    log('No matching item found')
+    return 2
 
 if __name__ == '__main__':
     try:
