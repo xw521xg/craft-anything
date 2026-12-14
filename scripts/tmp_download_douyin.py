@@ -145,8 +145,10 @@ def try_tikwm():
         ('https://www.tikwm.com/api/', {'url': share_url, 'hd': '1'}),
         ('https://www.tikwm.com/api/', {'url': share_url}),
     ]
-    for api, params in apis:
+    for i, (api, params) in enumerate(apis):
         try:
+            if i > 0:
+                time.sleep(2)
             log('tikwm GET', api, params)
             r = sess.get(api, params=params, timeout=30)
             log('  status=', r.status_code, 'len=', len(r.text))
@@ -307,6 +309,64 @@ def try_ytdlp():
     files = list(Path(OUT_DIR).glob('*.mp4')) + list(Path(OUT_DIR).glob('*.webm')) + list(Path(OUT_DIR).glob('*.mkv'))
     return len(files) > 0
 
+def try_snssdk_play():
+    log('=== TRY: snssdk/aweme play endpoint ===')
+    # Try to extract __vid from any captured media urls
+    vids = []
+    try:
+        mu = json.loads((Path(OUT_DIR) / 'media_urls.json').read_text())
+        for item in mu:
+            u = item.get('url','')
+            m = re.search(r'[?&]__vid=(\d+)', u)
+            if m:
+                vids.append(m.group(1))
+    except Exception:
+        pass
+    # also try the requested VID itself (sometimes works)
+    vids.append(VID)
+    # known vids from previous captures
+    vids.extend(['7695637134980549093', '7714628649890382243'])
+    # dedup
+    seen = set()
+    uniq = []
+    for v in vids:
+        if v not in seen:
+            seen.add(v); uniq.append(v)
+    log('candidate vids:', uniq)
+
+    try:
+        from curl_cffi import requests as cffi_requests
+        sess = cffi_requests.Session(impersonate='chrome')
+    except Exception:
+        import requests as cffi_requests
+        sess = cffi_requests.Session()
+
+    headers = {
+        'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) EdgiOS/121.0.2277.107 Version/17.0 Mobile/15E148 Safari/604.1',
+        'Referer': 'https://www.douyin.com/',
+    }
+    out_path = os.path.join(OUT_DIR, f'{VID}.mp4')
+    for v in uniq:
+        for ratio in ['1080p', '720p', '540p']:
+            url = f'https://aweme.snssdk.com/aweme/v1/play/?video_id={v}&ratio={ratio}&line=0'
+            try:
+                log(f'snssdk try vid={v} ratio={ratio}')
+                r = sess.get(url, headers=headers, timeout=30, allow_redirects=True)
+                ct = (r.headers.get('content-type') or '').lower()
+                log('  status=', r.status_code, 'ct=', ct, 'len=', len(r.content))
+                if r.status_code == 200 and ('video' in ct or len(r.content) > 500000):
+                    if len(r.content) < 50000:
+                        continue
+                    with open(out_path, 'wb') as f:
+                        f.write(r.content)
+                    meta = {'source': 'snssdk_play', 'video_id_used': v, 'ratio': ratio, 'final_url': str(r.url)[:500]}
+                    save_json('meta_playwright.json', meta)
+                    log('DOWNLOADED OK via snssdk')
+                    return True
+            except Exception as e:
+                log('  error:', e)
+    return False
+
 def try_direct_api():
     log('=== TRY: direct API (urllib) ===')
     import urllib.request
@@ -450,6 +510,14 @@ def main():
             ok = try_direct_api()
         except Exception as e:
             log('direct api attempt crashed:', e)
+            traceback.print_exc()
+
+    # Try snssdk play endpoint
+    if not ok:
+        try:
+            ok = try_snssdk_play()
+        except Exception as e:
+            log('snssdk attempt crashed:', e)
             traceback.print_exc()
 
     # Try playwright (last resort)
