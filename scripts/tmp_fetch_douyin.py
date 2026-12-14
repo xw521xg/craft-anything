@@ -445,6 +445,26 @@ async def main_async():
             if await try_download_item(item, vid, out_dir, 'playwright_share'):
                 await context.close(); await browser.close(); return 0
 
+        # save debug early (before any early return)
+        def save_debug():
+            debug = {}
+            for k, v in captured.items():
+                if isinstance(v, str) and len(v) > 500:
+                    debug[k] = f'<{len(v)} chars>'
+                elif isinstance(v, list) and len(str(v)) > 2000:
+                    debug[k] = f'<list len={len(v)}>'
+                else:
+                    debug[k] = v
+            with open(os.path.join(out_dir, 'playwright_debug.json'), 'w') as f:
+                json.dump(debug, f, ensure_ascii=False, indent=2)
+            for k in ['render_data', 'share_render_data', 'router_data', 'share_router_data', 'initial_state', 'sigi_state', 'share_initial_state']:
+                v = captured.get(k)
+                if isinstance(v, str) and len(v) > 50:
+                    with open(os.path.join(out_dir, f'{k}.txt'), 'w') as f:
+                        f.write(v)
+
+        save_debug()
+
         # Try direct video URLs (only if we have them)
         out_path = os.path.join(out_dir, f'{vid}.mp4')
         direct_candidates = []
@@ -465,38 +485,52 @@ async def main_async():
             if u not in seen:
                 seen.add(u); uniq.append(u)
 
+        def is_placeholder(u):
+            ul = u.lower()
+            bad = ['uuu_265.mp4', '/uuu.mp4', 'byteeffecttos.com', 'effectcdn', 'pull-flv', '.flv', 'douyinstatic.com/obj/douyin-pc-web/uuu']
+            return any(b in ul for b in bad)
+
+        def score_url(u):
+            ul = u.lower()
+            s = 0
+            if 'douyinvod.com' in ul: s += 100
+            if 'zjcdn.com' in ul: s += 80
+            if 'mime_type=video' in ul: s += 20
+            if 'aweme/v1/play' in ul: s += 30
+            if 'playwm' not in ul: s += 10
+            if 'watermark=0' in ul: s += 5
+            if is_placeholder(u): s -= 1000
+            return -s
+
+        uniq = [u for u in uniq if not is_placeholder(u)]
+        uniq.sort(key=score_url)
+
         if uniq:
             log('Trying direct video URLs as last resort...')
+            log('Candidate count:', len(uniq))
             for u in uniq:
                 try:
                     for try_url in [nowm(u), u]:
-                        log('Trying direct URL:', try_url[:200])
+                        log('Trying direct URL:', try_url[:220])
                         ok = download_url(try_url, out_path, headers={'Referer': 'https://www.douyin.com/'})
                         if ok:
+                            # sanity check: reject tiny placeholder-like files
+                            size = os.path.getsize(out_path)
+                            if size < 500_000:
+                                log(f'  downloaded file too small ({size} bytes), skipping')
+                                os.remove(out_path)
+                                continue
                             with open(os.path.join(out_dir, 'meta_playwright.json'), 'w') as f:
-                                json.dump({'source': 'direct_video_url', 'url': try_url[:1000], 'original': u[:1000], 'warning': 'downloaded without matching aweme metadata'}, f, ensure_ascii=False, indent=2)
+                                json.dump({'source': 'direct_video_url', 'url': try_url[:1000], 'original': u[:1000], 'warning': 'downloaded without matching aweme metadata; verify content'}, f, ensure_ascii=False, indent=2)
                             log('Downloaded from direct URL')
+                            save_debug()
                             await context.close(); await browser.close(); return 0
                 except Exception as e:
                     log('  direct URL failed:', e)
+        else:
+            log('No non-placeholder direct video URLs found')
 
-        # save debug
-        debug = {}
-        for k, v in captured.items():
-            if isinstance(v, str) and len(v) > 500:
-                debug[k] = f'<{len(v)} chars>'
-            elif isinstance(v, list) and len(str(v)) > 2000:
-                debug[k] = f'<list len={len(v)}>'
-            else:
-                debug[k] = v
-        with open(os.path.join(out_dir, 'playwright_debug.json'), 'w') as f:
-            json.dump(debug, f, ensure_ascii=False, indent=2)
-        for k in ['render_data', 'share_render_data', 'router_data', 'share_router_data', 'initial_state', 'sigi_state', 'share_initial_state']:
-            v = captured.get(k)
-            if isinstance(v, str) and len(v) > 50:
-                with open(os.path.join(out_dir, f'{k}.txt'), 'w') as f:
-                    f.write(v)
-
+        save_debug()
         try:
             log('Final page URL:', page.url)
             log('Final page title:', await page.title())
