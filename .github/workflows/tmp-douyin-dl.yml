@@ -47,7 +47,8 @@ jobs:
           set -euo pipefail
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg jq
-          python3 -m pip install -q -U yt-dlp
+          python3 -m pip install -q -U yt-dlp playwright
+          python3 -m playwright install --with-deps chromium
           yt-dlp --version
 
       - name: Download video
@@ -200,6 +201,16 @@ jobs:
           PY
             API_RC=$?
             echo "API fallback exit code: $API_RC"
+          fi
+
+          FILE=$(find "$OUT_DIR" -maxdepth 1 -type f \( -name '*.mp4' -o -name '*.webm' -o -name '*.mkv' -o -name '*.mov' \) | head -1 || true)
+          echo "FILE after Try 2: ${FILE:-<none>}"
+
+          if [ -z "$FILE" ]; then
+            echo "=== TRY 3: Playwright browser capture ==="
+            python3 scripts/tmp_fetch_douyin.py
+            PW_RC=$?
+            echo "Playwright exit code: $PW_RC"
           fi
 
           FILE=$(find "$OUT_DIR" -maxdepth 1 -type f \( -name '*.mp4' -o -name '*.webm' -o -name '*.mkv' -o -name '*.mov' \) | head -1 || true)
