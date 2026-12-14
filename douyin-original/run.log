@@ -1,7 +1,7 @@
 === START ===
 VID=7712307970398596218
 OUT_DIR=douyin-original
-Mon Dec 14 12:55:15 UTC 2026
+Mon Dec 14 12:59:34 UTC 2026
 === TRY 1: yt-dlp ===
 2026.12.12
 [debug] Command-line config: ['-v', '--no-playlist', '-f', 'bv*+ba/b', '--merge-output-format', 'mp4', '-o', 'douyin-original/%(id)s.%(ext)s', '--write-info-json', 'https://www.douyin.com/video/7712307970398596218']
@@ -103,181 +103,88 @@ ALL API METHODS FAILED
 API fallback exit code: 2
 FILE after Try 2: <none>
 === TRY 3: Playwright browser capture ===
-/home/runner/work/craft-anything/craft-anything/scripts/tmp_fetch_douyin.py:222: SyntaxWarning: "\/" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\/"? A raw string is also an option.
+/home/runner/work/craft-anything/craft-anything/scripts/tmp_fetch_douyin.py:265: SyntaxWarning: "\/" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\/"? A raw string is also an option.
   urls = await page.evaluate("""() => performance.getEntriesByType('resource').map(e => e.name).filter(u => /douyinvod|ixigua|mime_type=video|\/play\//.test(u))""")
-/home/runner/work/craft-anything/craft-anything/scripts/tmp_fetch_douyin.py:262: SyntaxWarning: "\/" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\/"? A raw string is also an option.
-  urls = await page.evaluate("""() => performance.getEntriesByType('resource').map(e => e.name).filter(u => /douyinvod|ixigua|mime_type=video|\/play\//.test(u))""")
-/home/runner/work/craft-anything/craft-anything/scripts/tmp_fetch_douyin.py:305: SyntaxWarning: "\/" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\/"? A raw string is also an option.
+/home/runner/work/craft-anything/craft-anything/scripts/tmp_fetch_douyin.py:407: SyntaxWarning: "\/" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\/"? A raw string is also an option.
   urls = await page.evaluate("""() => performance.getEntriesByType('resource').map(e => e.name).filter(u => /douyinvod|ixigua|mime_type=video|\/play\//.test(u))""")
 === Strategy A: desktop page ===
 Navigating to: https://www.douyin.com/video/7712307970398596218
 MEDIA RESPONSE: 206 video/mp4 https://lf-douyin-pc-web.douyinstatic.com/obj/douyin-pc-web/uuu_265.mp4
+Got render_data, len=139202
+=== Strategy A2: fetch iteminfo from browser context ===
+CAPTURED API JSON: https://www.douyin.com/aweme/v1/web/tab/feed/?device_platform=webapp&aid=6383&channel=channel_pc_web&filterGids=&tag_id=&live_insert_type=&count=10&refresh_index=1&video_type_selec len= 209722
+fetch result for https://www.iesdouyin.com/web/api/v2/aweme/iteminfo/?item_ids=7712307970398596218 -> status= 200 len= 0 err= None
 MEDIA RESPONSE: 200 video/mp4 https://lf6-effectcdn-tos.byteeffecttos.com/obj/ies.fe.effect/73a925431aac3cf511e0fb73158c9be8.mp4
-MEDIA RESPONSE: 200 video/mp4 https://lf3-effectcdn-tos.byteeffecttos.com/obj/ies.fe.effect/c6b2f994c3b532d088af631d1b6c09e3.mp4
-MEDIA RESPONSE: 200 video/mp4 https://lf6-effectcdn-tos.byteeffecttos.com/obj/ies.fe.effect/73a925431aac3cf511e0fb73158c9be8.mp4
-MEDIA RESPONSE: 200 video/mp4 https://lf3-effectcdn-tos.byteeffecttos.com/obj/ies.fe.effect/c6b2f994c3b532d088af631d1b6c09e3.mp4
+page.evaluate fetch error: Page.evaluate: Execution context was destroyed, most likely because of a navigation.
+=== Strategy B: mobile share page ===
 MEDIA RESPONSE: 206 video/mp4 https://lf-douyin-pc-web.douyinstatic.com/obj/douyin-pc-web/uuu_265.mp4
-MEDIA RESPONSE: 206 video/mp4 https://v5-dy-ov-experiment.zjcdn.com/ba39059d4bd822f69b5497662f3d316b/6b213b7b/video/tos/cn/tos-cn-ve-15/ocChEOp9eIMnAzbAErogv5DxFdfAAB8AAgLTAm/media-audio-und-mp4a/?a=6383&br=189&bt=189&btag=c0000e0
-MEDIA RESPONSE: 206 video/mp4 https://v5-dy-ov-experiment.zjcdn.com/d88e54f9e34303dc7ea8d2b643bd9cba/6b213b7b/video/tos/cn/tos-cn-vd-0026/ocoBAhdfAT3rFAAxI5TO9EeDgE1ACpAbMnEUgA/media-video-avc1/?a=6383&br=2096&bt=2096&btag=c0000e0
-MEDIA RESPONSE: 206 video/mp4 https://v5-dy-ov-experiment.zjcdn.com/ba39059d4bd822f69b5497662f3d316b/6b213b7b/video/tos/cn/tos-cn-ve-15/ocChEOp9eIMnAzbAErogv5DxFdfAAB8AAgLTAm/media-audio-und-mp4a/?a=6383&br=189&bt=189&btag=c0000e0
-MEDIA RESPONSE: 206 video/mp4 https://v5-dy-ov-experiment.zjcdn.com/d88e54f9e34303dc7ea8d2b643bd9cba/6b213b7b/video/tos/cn/tos-cn-vd-0026/ocoBAhdfAT3rFAAxI5TO9EeDgE1ACpAbMnEUgA/media-video-avc1/?a=6383&br=2096&bt=2096&btag=c0000e0
-CAPTURED API JSON: https://www.douyin.com/aweme/v1/web/aweme/related/?device_platform=webapp&aid=6383&channel=channel_pc_web&aweme_id=7715402942060268850&count=20&filterGids=7715402942060268850&pc_cl len= 853892
-MEDIA RESPONSE: 206 video/mp4 https://v3-web-prime.douyinvod.com/video/tos/cn/tos-cn-ve-15c000-ce/oQvU4WMo2DTPfiSr5XQAbfFAeAIApMtvlr8hae/?a=6383&ch=164&cr=3&dr=0&lr=all&cd=0%7C0%7C0%7C3&cv=1&br=2222&bt=2222&cs=0&ds=6&ft=L~zg4YX1Dy
+MEDIA RESPONSE: 206 video/mp4 https://v5-dy-ov-experiment.zjcdn.com/13dc5bb6f32b606fe10068cd7edc0f7a/6b201286/video/tos/cn/tos-cn-ve-15/oowxpi73pQnavgsBIEtKAv0DNgiPA7cIQzAPI/?a=6383&br=660&bt=660&btag=c0000e00008000&cd=0%7C0%7C0%7
+MEDIA RESPONSE: 206 video/mp4 https://v5-dy-ov-experiment.zjcdn.com/13dc5bb6f32b606fe10068cd7edc0f7a/6b201286/video/tos/cn/tos-cn-ve-15/oowxpi73pQnavgsBIEtKAv0DNgiPA7cIQzAPI/?a=6383&br=660&bt=660&btag=c0000e00008000&cd=0%7C0%7C0%7
+MEDIA RESPONSE: 206 video/mp4 https://v5-dy-ov-experiment.zjcdn.com/13dc5bb6f32b606fe10068cd7edc0f7a/6b201286/video/tos/cn/tos-cn-ve-15/oowxpi73pQnavgsBIEtKAv0DNgiPA7cIQzAPI/?a=6383&br=660&bt=660&btag=c0000e00008000&cd=0%7C0%7C0%7
+CAPTURED API JSON: https://www.douyin.com/aweme/v1/web/aweme/related/?device_platform=webapp&aid=6383&channel=channel_pc_web&aweme_id=7714628649890382243&count=20&filterGids=7714628649890382243&pc_cl len= 700420
+MEDIA RESPONSE: 206 video/mp4 https://v3-web-prime.douyinvod.com/video/tos/cn/tos-cn-ve-15c000-ce/oYGxAOM9RDkmDgIf0e7nBfPJskRoMg9tAkAELV/?a=6383&ch=164&cr=3&dr=0&lr=all&cd=0%7C0%7C0%7C3&cv=1&br=891&bt=891&cs=0&ds=3&ft=L~zg4YX1DyjN
+MEDIA RESPONSE: 200 video/x-flv https://pull-flv-h26.douyincdn.com/stage/stream-697071951977120601_Stage0T000hd.flv?expire=6b2922d2&sign=c13ed1b5c1581ef174171fda919e76cb&arch_hrchy=h1&exp_hrchy=h1&major_anchor_level=common&unique_id
 MEDIA RESPONSE: 200 video/mp4 https://lf6-effectcdn-tos.byteeffecttos.com/obj/ies.fe.effect/73a925431aac3cf511e0fb73158c9be8.mp4
 MEDIA RESPONSE: 200 video/mp4 https://lf3-effectcdn-tos.byteeffecttos.com/obj/ies.fe.effect/c6b2f994c3b532d088af631d1b6c09e3.mp4
+MEDIA RESPONSE: 200 video/mp4 https://lf6-effectcdn-tos.byteeffecttos.com/obj/ies.fe.effect/73a925431aac3cf511e0fb73158c9be8.mp4
 MEDIA RESPONSE: 200 video/mp4 https://lf3-effectcdn-tos.byteeffecttos.com/obj/ies.fe.effect/c6b2f994c3b532d088af631d1b6c09e3.mp4
-Got render_data, len=213723
-Perf media URLs: 4
-   https://v5-dy-ov-experiment.zjcdn.com/d88e54f9e34303dc7ea8d2b643bd9cba/6b213b7b/video/tos/cn/tos-cn-vd-0026/ocoBAhdfAT3rFAAxI5TO9EeDgE1ACpAbMnEUgA/media-video-avc1/?a=6383&br=2096&bt=2096&btag=c0000e00038000&cd=0%7C0%7C0
-   https://v5-dy-ov-experiment.zjcdn.com/d88e54f9e34303dc7ea8d2b643bd9cba/6b213b7b/video/tos/cn/tos-cn-vd-0026/ocoBAhdfAT3rFAAxI5TO9EeDgE1ACpAbMnEUgA/media-video-avc1/?a=6383&br=2096&bt=2096&btag=c0000e00038000&cd=0%7C0%7C0
-   https://v5-dy-ov-experiment.zjcdn.com/ba39059d4bd822f69b5497662f3d316b/6b213b7b/video/tos/cn/tos-cn-ve-15/ocChEOp9eIMnAzbAErogv5DxFdfAAB8AAgLTAm/media-audio-und-mp4a/?a=6383&br=189&bt=189&btag=c0000e00038000&cd=0%7C0%7C0
-   https://v5-dy-ov-experiment.zjcdn.com/ba39059d4bd822f69b5497662f3d316b/6b213b7b/video/tos/cn/tos-cn-ve-15/ocChEOp9eIMnAzbAErogv5DxFdfAAB8AAgLTAm/media-audio-und-mp4a/?a=6383&br=189&bt=189&btag=c0000e00038000&cd=0%7C0%7C0
-Found item via recursive search in API response
-META: {"desc": "800米搅屎棍实战教 #800米#搅屎棍战术 #中考体育800米 #剧情", "author": "鸡达", "author_unique_id": "Conjd423", "author_sec_uid": "MS4wLjABAAAA73ggJeA97AIquKog384T5GMcXoU9EtQMDAXlJgU4F1Q", "aweme_id": "7702774452992554427", "create_time": 1793441934, "duration": 20867, "source": "playwright_capture"}
-Found 38 candidate URLs
-Trying candidate 0 src=bit_rate br=9015793 3840x2160 url=https://v3-web-prime.douyinvod.com/video/tos/cn/tos-cn-ve-15c000-ce/oMf2xb6e5CEidHUIQE5axWAQDifwmqJjBA9liP/?a=6383&ch=164&cr=3&dr=0&lr=all&cd=0%7C0%7C0%7C3&cv=1
-  failed: HTTP Error 403: Forbidden
-Traceback (most recent call last):
-  File "/home/runner/work/craft-anything/craft-anything/scripts/tmp_fetch_douyin.py", line 431, in main_async
-    ok = download_url(u, out_path, headers={'Referer': 'https://www.douyin.com/'})
-  File "/home/runner/work/craft-anything/craft-anything/scripts/tmp_fetch_douyin.py", line 20, in download_url
-    r = urllib.request.urlopen(req, timeout=120, context=ctx)
-  File "/usr/lib/python3.14/urllib/request.py", line 187, in urlopen
-    return opener.open(url, data, timeout)
-           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
-  File "/usr/lib/python3.14/urllib/request.py", line 493, in open
-    response = meth(req, response)
-  File "/usr/lib/python3.14/urllib/request.py", line 602, in http_response
-    response = self.parent.error(
-        'http', request, response, code, msg, hdrs)
-  File "/usr/lib/python3.14/urllib/request.py", line 531, in error
-    return self._call_chain(*args)
-           ~~~~~~~~~~~~~~~~^^^^^^^
-  File "/usr/lib/python3.14/urllib/request.py", line 464, in _call_chain
-    result = func(*args)
-  File "/usr/lib/python3.14/urllib/request.py", line 611, in http_error_default
-    raise HTTPError(req.full_url, code, msg, hdrs, fp)
-urllib.error.HTTPError: HTTP Error 403: Forbidden
-Trying candidate 1 src=bit_rate br=9015793 3840x2160 url=https://v3-web-prime.douyinvod.com/video/tos/cn/tos-cn-ve-15c000-ce/oMf2xb6e5CEidHUIQE5axWAQDifwmqJjBA9liP/?a=6383&ch=164&cr=3&dr=0&lr=all&cd=0%7C0%7C0%7C3&cv=1
-  failed: HTTP Error 403: Forbidden
-Traceback (most recent call last):
-  File "/home/runner/work/craft-anything/craft-anything/scripts/tmp_fetch_douyin.py", line 431, in main_async
-    ok = download_url(u, out_path, headers={'Referer': 'https://www.douyin.com/'})
-  File "/home/runner/work/craft-anything/craft-anything/scripts/tmp_fetch_douyin.py", line 20, in download_url
-    r = urllib.request.urlopen(req, timeout=120, context=ctx)
-  File "/usr/lib/python3.14/urllib/request.py", line 187, in urlopen
-    return opener.open(url, data, timeout)
-           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
-  File "/usr/lib/python3.14/urllib/request.py", line 493, in open
-    response = meth(req, response)
-  File "/usr/lib/python3.14/urllib/request.py", line 602, in http_response
-    response = self.parent.error(
-        'http', request, response, code, msg, hdrs)
-  File "/usr/lib/python3.14/urllib/request.py", line 531, in error
-    return self._call_chain(*args)
-           ~~~~~~~~~~~~~~~~^^^^^^^
-  File "/usr/lib/python3.14/urllib/request.py", line 464, in _call_chain
-    result = func(*args)
-  File "/usr/lib/python3.14/urllib/request.py", line 611, in http_error_default
-    raise HTTPError(req.full_url, code, msg, hdrs, fp)
-urllib.error.HTTPError: HTTP Error 403: Forbidden
-Trying candidate 2 src=bit_rate br=9015793 3840x2160 url=https://www.douyin.com/aweme/v1/play/?video_id=v1e00fgi0000dbirvtfog65hh8rni3a0&line=0&file_id=2a11e5a7c35848e19a7ae2ca2e1b9902&sign=482377d04e7c4db4fd8d63a0742
-  downloaded 23498539 bytes from https://www.douyin.com/aweme/v1/play/?video_id=v1e00fgi0000dbirvtfog65hh8rni3a0&line=0&file_id=2a11e5a7c35848e19a7ae2ca2e1b9902&sign=482377d
-DOWNLOADED OK
+MEDIA RESPONSE: 206 video/mp4 https://v3-web-prime.douyinvod.com/video/tos/cn/tos-cn-ve-15c000-ce/oYGxAOM9RDkmDgIf0e7nBfPJskRoMg9tAkAELV/?a=6383&ch=164&cr=3&dr=0&lr=all&cd=0%7C0%7C0%7C3&cv=1&br=891&bt=891&cs=0&ds=3&ft=L~zg4YX1DyjN
+share goto error: Page.goto: Timeout 60000ms exceeded.
+Call log:
+  - navigating to "https://www.iesdouyin.com/share/video/7712307970398596218/", waiting until "domcontentloaded"
+
+Clicked .xgplayer-play
+Got share_render_data, len=188285
+Share perf media URLs: 3
+   https://v5-dy-ov-experiment.zjcdn.com/13dc5bb6f32b606fe10068cd7edc0f7a/6b201286/video/tos/cn/tos-cn-ve-15/oowxpi73pQnavgsBIEtKAv0DNgiPA7cIQzAPI/?a=6383&br=660&bt=660&btag=c0000e00008000&cd=0%7C0%7C0%7C3&ch=26&cquery=100w
+   https://v5-dy-ov-experiment.zjcdn.com/13dc5bb6f32b606fe10068cd7edc0f7a/6b201286/video/tos/cn/tos-cn-ve-15/oowxpi73pQnavgsBIEtKAv0DNgiPA7cIQzAPI/?a=6383&br=660&bt=660&btag=c0000e00008000&cd=0%7C0%7C0%7C3&ch=26&cquery=100w
+   https://v5-dy-ov-experiment.zjcdn.com/13dc5bb6f32b606fe10068cd7edc0f7a/6b201286/video/tos/cn/tos-cn-ve-15/oowxpi73pQnavgsBIEtKAv0DNgiPA7cIQzAPI/?a=6383&br=660&bt=660&btag=c0000e00008000&cd=0%7C0%7C0%7C3&ch=26&cquery=100w
+=== Strategy B2: fetch iteminfo from share page context ===
+fetch result for https://www.iesdouyin.com/web/api/v2/aweme/iteminfo/?item_ids=7712307970398596218 -> status= 200 len= 0 err= None
+Trying direct video URLs as last resort...
+Trying direct URL: https://lf-douyin-pc-web.douyinstatic.com/obj/douyin-pc-web/uuu_265.mp4
+  downloaded 199164 bytes from https://lf-douyin-pc-web.douyinstatic.com/obj/douyin-pc-web/uuu_265.mp4
+Downloaded from direct URL
 Playwright exit code: 0
 === FINAL FILE: douyin-original/7712307970398596218.mp4 ===
--rw-r--r-- 1 runner runner 23M Dec 14 12:56 douyin-original/7712307970398596218.mp4
+-rw-r--r-- 1 runner runner 195K Dec 14 13:01 douyin-original/7712307970398596218.mp4
 === FFPROBE ===
 {
     "streams": [
         {
             "index": 0,
-            "codec_name": "aac",
-            "codec_long_name": "AAC (Advanced Audio Coding)",
-            "profile": "HE-AACv2",
-            "codec_type": "audio",
-            "codec_tag_string": "mp4a",
-            "codec_tag": "0x6134706d",
-            "sample_fmt": "fltp",
-            "sample_rate": "44100",
-            "channels": 2,
-            "channel_layout": "stereo",
-            "bits_per_sample": 0,
-            "initial_padding": 0,
-            "id": "0x1",
-            "r_frame_rate": "0/0",
-            "avg_frame_rate": "0/0",
-            "time_base": "1/44100",
-            "start_pts": 0,
-            "start_time": "0.000000",
-            "duration_ts": 919485,
-            "duration": "20.850000",
-            "bit_rate": "50163",
-            "nb_frames": "453",
-            "extradata_size": 4,
-            "disposition": {
-                "default": 1,
-                "dub": 0,
-                "original": 0,
-                "comment": 0,
-                "lyrics": 0,
-                "karaoke": 0,
-                "forced": 0,
-                "hearing_impaired": 0,
-                "visual_impaired": 0,
-                "clean_effects": 0,
-                "attached_pic": 0,
-                "timed_thumbnails": 0,
-                "non_diegetic": 0,
-                "captions": 0,
-                "descriptions": 0,
-                "metadata": 0,
-                "dependent": 0,
-                "still_image": 0,
-                "multilayer": 0
-            },
-            "tags": {
-                "language": "und",
-                "handler_name": "SoundHandler",
-                "vendor_id": "[0][0][0][0]"
-            }
-        },
-        {
-            "index": 1,
             "codec_name": "hevc",
             "codec_long_name": "H.265 / HEVC (High Efficiency Video Coding)",
             "profile": "Main",
             "codec_type": "video",
             "codec_tag_string": "hvc1",
             "codec_tag": "0x31637668",
-            "width": 3840,
-            "height": 2160,
-            "coded_width": 3840,
-            "coded_height": 2160,
+            "width": 1080,
+            "height": 1920,
+            "coded_width": 1080,
+            "coded_height": 1920,
             "has_b_frames": 4,
             "sample_aspect_ratio": "1:1",
-            "display_aspect_ratio": "16:9",
+            "display_aspect_ratio": "9:16",
             "pix_fmt": "yuv420p",
             "level": 186,
             "color_range": "tv",
-            "color_space": "bt709",
-            "color_transfer": "bt709",
-            "color_primaries": "bt709",
             "chroma_location": "left",
+            "field_order": "progressive",
             "refs": 1,
             "view_ids_available": "",
             "view_pos_available": "",
-            "id": "0x2",
-            "r_frame_rate": "60/1",
-            "avg_frame_rate": "60/1",
-            "time_base": "1/15360",
+            "id": "0x1",
+            "r_frame_rate": "25/1",
+            "avg_frame_rate": "25/1",
+            "time_base": "1/12800",
             "start_pts": 0,
             "start_time": "0.000000",
-            "duration_ts": 318976,
-            "duration": "20.766667",
-            "bit_rate": "8992649",
-            "nb_frames": "1246",
-            "extradata_size": 205,
+            "duration_ts": 33280,
+            "duration": "2.600000",
+            "bit_rate": "607147",
+            "nb_frames": "65",
+            "extradata_size": 194,
             "disposition": {
                 "default": 1,
                 "dub": 0,
@@ -308,43 +215,43 @@ Playwright exit code: 0
     ],
     "format": {
         "filename": "douyin-original/7712307970398596218.mp4",
-        "nb_streams": 2,
+        "nb_streams": 1,
         "nb_programs": 0,
         "nb_stream_groups": 0,
         "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
         "format_long_name": "QuickTime / MOV",
         "start_time": "0.000000",
-        "duration": "20.850000",
-        "size": "23498539",
-        "bit_rate": "9016225",
+        "duration": "2.600000",
+        "size": "199164",
+        "bit_rate": "612812",
         "probe_score": 100,
         "tags": {
             "major_brand": "isom",
             "minor_version": "512",
             "compatible_brands": "isomiso2mp41",
-            "comment": "vid:v1e00fgi0000dbirvtfog65hh8rni3a0",
-            "encoder": "Lavf58.76.100"
+            "encoder": "Lavf58.45.100",
+            "comment": "vid:v0200fg10000cese2f3c77u3d0rq6mj0"
         }
     }
 }
 === META SUMMARY ===
 {
   "file": "7712307970398596218.mp4",
-  "size_bytes": 23498539,
-  "size_mb": 22.41,
-  "duration_s": 20.85,
-  "width": 3840,
-  "height": 2160,
-  "fps": "60/1",
+  "size_bytes": 199164,
+  "size_mb": 0.19,
+  "duration_s": 2.6,
+  "width": 1080,
+  "height": 1920,
+  "fps": "25/1",
   "video_codec": "hevc",
-  "audio_codec": "aac",
-  "bit_rate": "9016225",
-  "title": "800米搅屎棍实战教 #800米#搅屎棍战术 #中考体育800米 #剧情",
-  "author": "鸡达",
-  "uploader_id": "Conjd423",
+  "audio_codec": null,
+  "bit_rate": "612812",
+  "title": "",
+  "author": "",
+  "uploader_id": "",
   "webpage_url": "https://www.douyin.com/video/7712307970398596218",
   "source_video_id": "7712307970398596218",
   "method": "iesdouyin_api_fallback"
 }
 === END ===
-Mon Dec 14 12:56:14 UTC 2026
+Mon Dec 14 13:01:04 UTC 2026

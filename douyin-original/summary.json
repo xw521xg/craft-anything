@@ -1,0 +1,18 @@
+{
+  "file": "7712307970398596218.mp4",
+  "size_bytes": 199164,
+  "size_mb": 0.19,
+  "duration_s": 2.6,
+  "width": 1080,
+  "height": 1920,
+  "fps": "25/1",
+  "video_codec": "hevc",
+  "audio_codec": null,
+  "bit_rate": "612812",
+  "title": "",
+  "author": "",
+  "uploader_id": "",
+  "webpage_url": "https://www.douyin.com/video/7712307970398596218",
+  "source_video_id": "7712307970398596218",
+  "method": "iesdouyin_api_fallback"
+}
