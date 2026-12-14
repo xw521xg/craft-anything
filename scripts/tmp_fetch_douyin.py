@@ -202,15 +202,15 @@ async def main_async():
 
         page.on('response', handle_response)
 
-        # Strategy A: desktop page
-        desktop_url = f'https://www.douyin.com/video/{vid}'
-        log('=== Strategy A: desktop page ===')
-        log('Navigating to:', desktop_url)
+        # Strategy A: share page (mobile) - most reliable for public videos
+        share_url = f'https://www.iesdouyin.com/share/video/{vid}/'
+        log('=== Strategy A: share page ===')
+        log('Navigating to:', share_url)
         try:
-            await page.goto(desktop_url, wait_until='domcontentloaded', timeout=60000)
+            await page.goto(share_url, wait_until='domcontentloaded', timeout=60000)
         except Exception as e:
             log('goto error:', e)
-        await page.wait_for_timeout(4000)
+        await page.wait_for_timeout(5000)
 
         # dismiss modals
         for sel in ['button:has-text("我知道了")', 'button:has-text("关闭")', '[class*="close"]', '.dy-account-close', '#verify-bar-close']:
@@ -227,6 +227,20 @@ async def main_async():
             await page.wait_for_timeout(2000)
         except Exception:
             pass
+
+        # try click play to trigger video load
+        for sel in ['.xgplayer-start', '.xgplayer-play', 'xg-start', 'video', '.play-button', '[class*="play"]', 'button']:
+            try:
+                el = await page.query_selector(sel)
+                if el:
+                    box = await el.bounding_box()
+                    if box and box['width'] > 10 and box['height'] > 10:
+                        await page.mouse.click(box['x'] + box['width']/2, box['y'] + box['height']/2)
+                        log('Clicked', sel)
+                        await page.wait_for_timeout(3000)
+                        break
+            except Exception:
+                pass
 
         # extract globals
         for expr, name in [
@@ -350,14 +364,14 @@ async def main_async():
             if await try_download_item(item, vid, out_dir, 'playwright_fetch_api'):
                 await context.close(); await browser.close(); return 0
 
-        # Strategy B: mobile share page
-        log('=== Strategy B: mobile share page ===')
-        share_url = f'https://www.iesdouyin.com/share/video/{vid}/'
+        # Strategy B: desktop page as fallback
+        log('=== Strategy B: desktop page fallback ===')
+        desktop_url = f'https://www.douyin.com/video/{vid}'
         try:
-            await page.goto(share_url, wait_until='domcontentloaded', timeout=60000)
+            await page.goto(desktop_url, wait_until='domcontentloaded', timeout=60000)
         except Exception as e:
-            log('share goto error:', e)
-        await page.wait_for_timeout(5000)
+            log('desktop goto error:', e)
+        await page.wait_for_timeout(4000)
 
         # try click play
         for sel in ['.xgplayer-start', '.xgplayer-play', 'xg-start', 'video', '.play-button', '[class*="play"]']:
