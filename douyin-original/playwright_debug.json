@@ -1,10 +1,7 @@
 {
   "api_responses": "<list len=2>",
-  "media_urls": "<list len=11>",
+  "media_urls": "<list len=26>",
   "all_video_urls": [],
-  "render_data": "<139868 chars>",
-  "share_render_data": "<189262 chars>",
-  "share_perf_media_urls": [
-    "https://v5-dy-ov-experiment.zjcdn.com/3365959fb980cf38e0d4a698291b0391/6b201645/video/tos/cn/tos-cn-ve-15/oowxpi73pQnavgsBIEtKAv0DNgiPA7cIQzAPI/?a=6383&br=660&bt=660&btag=c0000e00008000&cd=0%7C0%7C0%7C3&ch=26&cquery=100z_100o_100w_100B_100x&cr=3&cs=0&cv=1&dr=0&ds=3&dy_q=1797254153&feature_id=37f92ebd2877ae8e7eba995d406c5150&ft=CZdgCYlIDyjNNRVQ9wp1FnXhd.JHI7103-ApQX&is_ssr=1&l=20261214211553E81065283109AD3BAE5D&lr=all&mime_type=video_mp4&qs=1&rc=NWVoOjVkMzM2ZWQ6NGdnZ0BpamRwcW05cm41ZjMzNGkzM0BeNi0tNDVgXmExMl4vYS80YSNvYjJoMmRrLjVhLS1kLS9zcw%3D%3D&__vid=7714628649890382243"
-  ]
+  "render_data": "<139036 chars>",
+  "share_render_data": "<184537 chars>"
 }
