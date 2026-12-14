@@ -47,7 +47,7 @@ jobs:
           set -euo pipefail
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg jq
-          python3 -m pip install -q -U yt-dlp playwright curl-cffi
+          python3 -m pip install -q -U yt-dlp playwright curl-cffi requests
           python3 -m playwright install --with-deps chromium
           yt-dlp --version
           python3 -c "from curl_cffi import requests; print('curl_cffi ok')"

@@ -471,6 +471,12 @@ async def main_async():
                     debug[k] = v
             with open(os.path.join(out_dir, 'playwright_debug.json'), 'w') as f:
                 json.dump(debug, f, ensure_ascii=False, indent=2)
+            # save full media urls separately
+            try:
+                with open(os.path.join(out_dir, 'media_urls.json'), 'w') as f:
+                    json.dump(captured.get('media_urls', []), f, ensure_ascii=False, indent=2)
+            except Exception:
+                pass
             for k in ['render_data', 'share_render_data', 'router_data', 'share_router_data', 'initial_state', 'sigi_state', 'share_initial_state']:
                 v = captured.get(k)
                 if isinstance(v, str) and len(v) > 50:

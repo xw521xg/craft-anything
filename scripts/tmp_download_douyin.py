@@ -132,6 +132,73 @@ def extract_item_from_data(data, vid=None):
         if r: return r
     return find_aweme(data, want_vid=None)
 
+def try_tikwm():
+    log('=== TRY: tikwm.com API ===')
+    try:
+        from curl_cffi import requests as cffi_requests
+        sess = cffi_requests.Session(impersonate='chrome')
+    except Exception:
+        import requests as cffi_requests
+        sess = cffi_requests.Session()
+    share_url = f'https://www.douyin.com/video/{VID}'
+    apis = [
+        ('https://www.tikwm.com/api/', {'url': share_url, 'hd': '1'}),
+        ('https://www.tikwm.com/api/', {'url': share_url}),
+    ]
+    for api, params in apis:
+        try:
+            log('tikwm GET', api, params)
+            r = sess.get(api, params=params, timeout=30)
+            log('  status=', r.status_code, 'len=', len(r.text))
+            data = r.json()
+            save_json('tikwm_last.json', data)
+            if not data or data.get('code') != 0:
+                log('  bad response:', str(data)[:300])
+                continue
+            d = data.get('data') or {}
+            # save metadata
+            meta = {
+                'desc': d.get('title') or '',
+                'author': (d.get('author') or {}).get('nickname','') or d.get('author',''),
+                'author_unique_id': (d.get('author') or {}).get('unique_id',''),
+                'aweme_id': str(d.get('id') or VID),
+                'create_time': d.get('create_time'),
+                'duration': d.get('duration'),
+                'source': 'tikwm',
+            }
+            save_json('meta_api.json', meta)
+            log('META:', json.dumps(meta, ensure_ascii=False))
+            # pick best url
+            candidates = []
+            # hdplay
+            if d.get('hdplay'):
+                candidates.append(('hdplay', d['hdplay']))
+            if d.get('play'):
+                candidates.append(('play', d['play']))
+            if d.get('wmplay'):
+                candidates.append(('wmplay', d['wmplay']))
+            # sometimes nested
+            for k in ['hd_play_url', 'play_url', 'download_url']:
+                v = d.get(k)
+                if isinstance(v, str) and v.startswith('http'):
+                    candidates.append((k, v))
+            out_path = os.path.join(OUT_DIR, f'{VID}.mp4')
+            for name, u in candidates:
+                try:
+                    if u.startswith('/'):
+                        u = 'https://www.tikwm.com' + u
+                    log(f'  trying {name}: {u[:180]}')
+                    ok = download_url(u, out_path, min_size=50000)
+                    if ok:
+                        log('DOWNLOADED OK via tikwm', name)
+                        return True
+                except Exception as e:
+                    log('  failed:', e)
+        except Exception as e:
+            log('  tikwm error:', e)
+            traceback.print_exc()
+    return False
+
 def try_curl_cffi():
     log('=== TRY: curl_cffi ===')
     try:
@@ -344,20 +411,30 @@ def ffprobe_and_summary():
 
 def main():
     ensure_dir()
-    # clean previous outputs
+    # clean previous outputs but keep run.log (written by workflow tee)
     for p in Path(OUT_DIR).glob('*'):
+        if p.name == 'run.log':
+            continue
         try:
             p.unlink()
         except Exception:
             pass
 
     ok = False
-    # Try curl_cffi first (best chance with impersonation)
+    # Try tikwm first (reliable third-party resolver)
     try:
-        ok = try_curl_cffi()
+        ok = try_tikwm()
     except Exception as e:
-        log('curl_cffi attempt crashed:', e)
+        log('tikwm attempt crashed:', e)
         traceback.print_exc()
+
+    # Try curl_cffi (browser impersonation)
+    if not ok:
+        try:
+            ok = try_curl_cffi()
+        except Exception as e:
+            log('curl_cffi attempt crashed:', e)
+            traceback.print_exc()
 
     # Try yt-dlp
     if not ok:
