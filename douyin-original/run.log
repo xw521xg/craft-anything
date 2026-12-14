@@ -1,0 +1,107 @@
+=== START ===
+VID=7712307970398596218
+OUT_DIR=douyin-original
+Mon Dec 14 12:49:44 UTC 2026
+=== TRY 1: yt-dlp ===
+2026.12.12
+[debug] Command-line config: ['-v', '--no-playlist', '-f', 'bv*+ba/b', '--merge-output-format', 'mp4', '-o', 'douyin-original/%(id)s.%(ext)s', '--write-info-json', 'https://www.douyin.com/video/7712307970398596218']
+[debug] Encodings: locale UTF-8, fs utf-8, pref UTF-8, out utf-8 (No ANSI), error utf-8 (No ANSI), screen utf-8 (No ANSI)
+[debug] yt-dlp version stable@2026.12.12 from yt-dlp/yt-dlp [0a046790f] (pip)
+[debug] Python 3.14.4 (CPython x86_64 64bit) - Linux-7.0.0-1020-azure-x86_64-with-glibc2.43 (OpenSSL 3.5.5 27 Jan 2026, glibc 2.43)
+[debug] exe versions: ffmpeg 8.0.1 (setts), ffprobe 8.0.1
+[debug] Optional libraries: certifi-2026.01.04, requests-2.32.5, sqlite3-3.46.1, urllib3-2.6.3
+[debug] JS runtimes: none
+[debug] Proxy map: {}
+[debug] Request Handlers: urllib, requests
+[debug] Plugin directories: none
+[debug] Loaded 1748 extractors
+[Douyin] Extracting URL: https://www.douyin.com/video/7712307970398596218
+[Douyin] 7712307970398596218: Downloading web detail JSON
+WARNING: [Douyin] 7712307970398596218: Failed to download web detail JSON: HTTP Error 403: Forbidden
+ERROR: [Douyin] 7712307970398596218: Fresh cookies (not necessarily logged in) are needed
+  File "/home/runner/.local/lib/python3.14/site-packages/yt_dlp/extractor/common.py", line 767, in extract
+    ie_result = self._real_extract(url)
+  File "/home/runner/.local/lib/python3.14/site-packages/yt_dlp/extractor/tiktok.py", line 1504, in _real_extract
+    raise ExtractorError(
+        'Fresh cookies (not necessarily logged in) are needed',
+        expected=not self._get_cookies(self._WEBPAGE_HOST).get('s_v_web_id'))
+
+yt-dlp exit code: 1
+FILE after yt-dlp: <none>
+=== TRY 2: direct iesdouyin API (no-watermark) ===
+Traceback (most recent call last):
+  File "<stdin>", line 30, in <module>
+  File "/usr/lib/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+Traceback (most recent call last):
+  File "<stdin>", line 30, in <module>
+  File "/usr/lib/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+Traceback (most recent call last):
+  File "<stdin>", line 27, in <module>
+  File "<stdin>", line 15, in fetch
+  File "/usr/lib/python3.14/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 493, in open
+    response = meth(req, response)
+  File "/usr/lib/python3.14/urllib/request.py", line 602, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "/usr/lib/python3.14/urllib/request.py", line 531, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 464, in _call_chain
+    result = func(*args)
+  File "/usr/lib/python3.14/urllib/request.py", line 611, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 403: Forbidden
+Traceback (most recent call last):
+  File "<stdin>", line 27, in <module>
+  File "<stdin>", line 15, in fetch
+  File "/usr/lib/python3.14/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 493, in open
+    response = meth(req, response)
+  File "/usr/lib/python3.14/urllib/request.py", line 602, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "/usr/lib/python3.14/urllib/request.py", line 531, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 464, in _call_chain
+    result = func(*args)
+  File "/usr/lib/python3.14/urllib/request.py", line 611, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 403: Forbidden
+Trying API: https://www.iesdouyin.com/web/api/v2/aweme/iteminfo/?item_ids=7712307970398596218
+  status: 200 len: 0
+  API failed: Expecting value: line 1 column 1 (char 0)
+Trying API: https://www.iesdouyin.com/web/api/v2/aweme/iteminfo/?reflow_source=reflow_page&item_ids=7712307970398596218&a_bogus=0
+  status: 200 len: 0
+  API failed: Expecting value: line 1 column 1 (char 0)
+Trying API: https://www.iesdouyin.com/aweme/v1/web/aweme/detail/?aweme_id=7712307970398596218&aid=1128&version_name=23.5.0&device_platform=android&os_version=2333
+  API failed: HTTP Error 403: Forbidden
+Trying API: https://www.douyin.com/aweme/v1/web/aweme/detail/?aweme_id=7712307970398596218&aid=6383&version_name=23.5.0&device_platform=webapp&os=windows&cookie_enabled=tru
+  API failed: HTTP Error 403: Forbidden
+ALL API METHODS FAILED
+API fallback exit code: 2
+=== FINAL FILE: <none> ===
+NO FILE DOWNLOADED
+=== END ===
+Mon Dec 14 12:49:49 UTC 2026
