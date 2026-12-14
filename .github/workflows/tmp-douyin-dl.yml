@@ -48,6 +48,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg jq
           python3 -m pip install -q -U yt-dlp
+          yt-dlp --version
 
       - name: Download video
         id: dl
@@ -55,50 +56,63 @@ jobs:
           VID: ${{ steps.in.outputs.video_id }}
           OUT_DIR: ${{ steps.in.outputs.out_dir }}
         run: |
-          set -euo pipefail
+          set +e
           mkdir -p "$OUT_DIR"
           rm -f "$OUT_DIR"/* || true
+          LOG="$OUT_DIR/run.log"
+          exec > >(tee -a "$LOG") 2>&1
+
+          echo "=== START ==="
+          echo "VID=$VID"
+          echo "OUT_DIR=$OUT_DIR"
+          date -u
 
           echo "=== TRY 1: yt-dlp ==="
-          if yt-dlp --no-warnings --no-playlist \
-              -f "bv*+ba/b" \
-              --merge-output-format mp4 \
-              -o "$OUT_DIR/%(id)s.%(ext)s" \
-              --write-info-json \
-              "https://www.douyin.com/video/${VID}" 2>&1 | tail -60; then
-            echo "yt-dlp exit 0"
-          else
-            echo "yt-dlp failed, exit $?"
-          fi
+          yt-dlp --version || true
+          yt-dlp -v --no-playlist \
+            -f "bv*+ba/b" \
+            --merge-output-format mp4 \
+            -o "$OUT_DIR/%(id)s.%(ext)s" \
+            --write-info-json \
+            "https://www.douyin.com/video/${VID}"
+          YTDLP_RC=$?
+          echo "yt-dlp exit code: $YTDLP_RC"
 
           FILE=$(find "$OUT_DIR" -maxdepth 1 -type f \( -name '*.mp4' -o -name '*.webm' -o -name '*.mkv' -o -name '*.mov' \) | head -1 || true)
+          echo "FILE after yt-dlp: ${FILE:-<none>}"
 
           if [ -z "$FILE" ]; then
             echo "=== TRY 2: direct iesdouyin API (no-watermark) ==="
             python3 - <<'PY'
-          import json, urllib.request, sys, os, re, ssl
+          import json, urllib.request, sys, os, re, ssl, traceback
           vid = os.environ['VID']
           out_dir = os.environ['OUT_DIR']
           headers = {
               'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) EdgiOS/121.0.2277.107 Version/17.0 Mobile/15E148 Safari/604.1',
               'Referer': 'https://www.douyin.com/',
               'Accept': 'application/json, text/plain, */*',
+              'Accept-Language': 'zh-CN,zh;q=0.9',
           }
           ctx = ssl.create_default_context()
-          def fetch(url):
-              req = urllib.request.Request(url, headers=headers)
+          def fetch(url, extra_headers=None):
+              h = dict(headers)
+              if extra_headers: h.update(extra_headers)
+              req = urllib.request.Request(url, headers=h)
               return urllib.request.urlopen(req, timeout=30, context=ctx)
+
           apis = [
               f'https://www.iesdouyin.com/web/api/v2/aweme/iteminfo/?item_ids={vid}',
+              f'https://www.iesdouyin.com/web/api/v2/aweme/iteminfo/?reflow_source=reflow_page&item_ids={vid}&a_bogus=0',
               f'https://www.iesdouyin.com/aweme/v1/web/aweme/detail/?aweme_id={vid}&aid=1128&version_name=23.5.0&device_platform=android&os_version=2333',
+              f'https://www.douyin.com/aweme/v1/web/aweme/detail/?aweme_id={vid}&aid=6383&version_name=23.5.0&device_platform=webapp&os=windows&cookie_enabled=true&screen_width=1920&screen_height=1080&browser_language=zh-CN&browser_platform=Win32&browser_name=Chrome&browser_version=120.0.0.0',
           ]
           item = None
-          last_err = None
           for api in apis:
               try:
-                  print('Trying API:', api[:120])
+                  print('Trying API:', api[:160])
                   resp = fetch(api)
                   raw = resp.read().decode('utf-8', errors='ignore')
+                  print('  status:', resp.status, 'len:', len(raw))
                   data = json.loads(raw)
                   items = data.get('item_list') or []
                   if not items:
@@ -107,27 +121,31 @@ jobs:
                           items = [aweme]
                   if items:
                       item = items[0]
-                      print('Got item from', api[:80])
+                      print('  Got item from this API')
                       break
                   else:
-                      print('No items, keys=', list(data.keys())[:10])
+                      print('  No items, keys=', list(data.keys())[:15])
+                      # dump a bit for debug
+                      print('  snippet:', raw[:400])
               except Exception as e:
-                  last_err = e
-                  print('API failed:', e)
+                  print('  API failed:', e)
+                  traceback.print_exc()
+
           if not item:
-              print('ALL API METHODS FAILED', last_err)
+              print('ALL API METHODS FAILED')
               sys.exit(2)
+
           meta = {
               'desc': item.get('desc',''),
               'author': (item.get('author') or {}).get('nickname',''),
               'author_unique_id': (item.get('author') or {}).get('unique_id',''),
-              'author_sec_uid': (item.get('author') or {}).get('sec_uid',''),
               'aweme_id': item.get('aweme_id',''),
               'create_time': item.get('create_time'),
               'duration': (item.get('video') or {}).get('duration', 0),
           }
           with open(os.path.join(out_dir,'meta_api.json'),'w') as f: json.dump(meta, f, ensure_ascii=False, indent=2)
           print('META:', json.dumps(meta, ensure_ascii=False))
+
           video = item.get('video') or {}
           candidates = []
           for br in (video.get('bit_rate') or []):
@@ -141,6 +159,7 @@ jobs:
           for u in (download_addr.get('url_list') or []):
               candidates.append(('download_addr', u, None, None, None))
           print(f'Found {len(candidates)} candidate URLs')
+
           def nowm(u):
               u2 = u.replace('playwm', 'play')
               u2 = re.sub(r'ratio=\d+p', 'ratio=default', u2)
@@ -155,41 +174,42 @@ jobs:
               if nu not in seen:
                   seen.add(nu)
                   ordered.append((s,nu,br,w,h))
+
           ok = False
           for i,(src,u,br,w,h) in enumerate(ordered):
               try:
-                  print(f'Trying candidate {i} src={src} br={br} {w}x{h} url={u[:140]}')
+                  print(f'Trying candidate {i} src={src} br={br} {w}x{h} url={u[:160]}')
                   req = urllib.request.Request(u, headers=headers)
                   r = urllib.request.urlopen(req, timeout=120, context=ctx)
                   data = r.read()
+                  print(f'  got {len(data)} bytes')
                   if len(data) < 10000:
-                      print('  too small:', len(data))
+                      print('  too small, skip')
                       continue
                   out_path = os.path.join(out_dir, f'{vid}.mp4')
                   with open(out_path,'wb') as f: f.write(data)
-                  print(f'  DOWNLOADED {len(data)} bytes from candidate {i}')
+                  print(f'  DOWNLOADED OK')
                   ok = True
                   break
               except Exception as e:
                   print(f'  failed: {e}')
+                  traceback.print_exc()
           if not ok:
               print('ALL DOWNLOAD CANDIDATES FAILED')
               sys.exit(3)
           PY
+            API_RC=$?
+            echo "API fallback exit code: $API_RC"
           fi
 
           FILE=$(find "$OUT_DIR" -maxdepth 1 -type f \( -name '*.mp4' -o -name '*.webm' -o -name '*.mkv' -o -name '*.mov' \) | head -1 || true)
-          if [ -z "$FILE" ]; then
-            echo "NO FILE DOWNLOADED"
-            exit 1
-          fi
-
-          echo "=== FINAL FILE ==="
-          ls -lh "$FILE"
-          echo "=== FFPROBE ==="
-          ffprobe -v quiet -print_format json -show_format -show_streams "$FILE" | tee "$OUT_DIR/ffprobe.json"
-          echo "=== META SUMMARY ==="
-          python3 - <<PY
+          echo "=== FINAL FILE: ${FILE:-<none>} ==="
+          if [ -n "$FILE" ]; then
+            ls -lh "$FILE"
+            echo "=== FFPROBE ==="
+            ffprobe -v quiet -print_format json -show_format -show_streams "$FILE" | tee "$OUT_DIR/ffprobe.json"
+            echo "=== META SUMMARY ==="
+            python3 - <<PY
           import json, os, glob
           out_dir = os.environ['OUT_DIR']
           files = glob.glob(os.path.join(out_dir,'*.mp4')) + glob.glob(os.path.join(out_dir,'*.webm')) + glob.glob(os.path.join(out_dir,'*.mkv'))
@@ -229,7 +249,17 @@ jobs:
           print(json.dumps(summary, ensure_ascii=False, indent=2))
           with open(os.path.join(out_dir,'summary.json'),'w') as fp: json.dump(summary, fp, ensure_ascii=False, indent=2)
           PY
-          echo "file=$(basename "$FILE")" >> "$GITHUB_OUTPUT"
+            echo "DOWNLOAD_OK=1" > "$OUT_DIR/status.txt"
+            echo "file=$(basename "$FILE")" >> "$GITHUB_OUTPUT"
+          else
+            echo "DOWNLOAD_OK=0" > "$OUT_DIR/status.txt"
+            echo "NO FILE DOWNLOADED"
+          fi
+
+          echo "=== END ==="
+          date -u
+          # Always exit 0 so the commit step can save the log
+          exit 0
 
       - name: Commit results back to branch
         if: always()
@@ -238,13 +268,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A "${{ steps.in.outputs.out_dir }}"
-          # also add trigger for traceability
           git add -A douyin-trigger.json || true
           if git diff --cached --quiet; then
             echo "Nothing to commit."
           else
             git commit -m "chore: fetch douyin original video ${{ steps.in.outputs.video_id }}"
-            git push
+            git pull --rebase origin "${GITHUB_REF_NAME}" || true
+            git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
 
       - name: Upload as artifact
