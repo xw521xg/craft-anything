@@ -1,0 +1,90 @@
+=== START ===
+VID=7712307970398596218
+OUT_DIR=douyin-original
+Mon Dec 14 13:26:23 UTC 2026
+=== TRY: tikwm.com API ===
+tikwm GET https://www.tikwm.com/api/ {'url': 'https://www.douyin.com/video/7712307970398596218', 'hd': '1'}
+  status= 200 len= 84
+  bad response: {'code': -1, 'msg': 'Url parsing is failed! Please check url.', 'processed_time': 0.2013}
+tikwm GET https://www.tikwm.com/api/ {'url': 'https://www.douyin.com/video/7712307970398596218'}
+  status= 200 len= 54
+  bad response: {'code': -1, 'msg': 'Free Api Limit: 1 request/second.'}
+=== TRY: curl_cffi ===
+warmup GET https://www.iesdouyin.com/share/video/7712307970398596218/
+  warmup status= 200 len= 72914 cookies= 1
+warmup GET https://www.douyin.com/
+  warmup status= 200 len= 2397 cookies= 1
+curl_cffi GET https://www.iesdouyin.com/web/api/v2/aweme/iteminfo/?item_ids=7712307970398596218
+  status= 200 len= 0
+  not json, head= 
+curl_cffi GET https://www.douyin.com/aweme/v1/web/aweme/detail/?aweme_id=7712307970398596218&aid=6383&version_name=23.5.0&device_platform=webapp&pc_client
+  status= 403 len= 46
+curl_cffi GET https://www.iesdouyin.com/aweme/v1/web/aweme/detail/?aweme_id=7712307970398596218&aid=6383&version_name=23.5.0&device_platform=webapp&pc_cli
+  status= 403 len= 46
+=== TRY: yt-dlp ===
+cmd: yt-dlp --no-warnings --no-playlist -f bv*+ba/b --merge-output-format mp4 -o douyin-original/%(id)s.%(ext)s --write-info-json --impersonate chrome https://www.douyin.com/video/7712307970398596218
+yt-dlp rc= 1
+yt-dlp stdout tail: [Douyin] Extracting URL: https://www.douyin.com/video/7712307970398596218
+[Douyin] 7712307970398596218: Downloading web detail JSON
+
+yt-dlp stderr tail: ERROR: [Douyin] 7712307970398596218: Fresh cookies (not necessarily logged in) are needed
+
+cmd2: yt-dlp --no-warnings --no-playlist -f bv*+ba/b --merge-output-format mp4 -o douyin-original/%(id)s.%(ext)s --write-info-json https://www.douyin.com/video/7712307970398596218
+yt-dlp2 rc= 1
+yt-dlp2 stdout tail: [Douyin] Extracting URL: https://www.douyin.com/video/7712307970398596218
+[Douyin] 7712307970398596218: Downloading web detail JSON
+
+yt-dlp2 stderr tail: ERROR: [Douyin] 7712307970398596218: Fresh cookies (not necessarily logged in) are needed
+
+=== TRY: direct API (urllib) ===
+GET https://www.iesdouyin.com/web/api/v2/aweme/iteminfo/?item_ids=7712307970398596218
+  status= 200 len= 0
+  error: Expecting value: line 1 column 1 (char 0)
+GET https://www.iesdouyin.com/aweme/v1/web/aweme/detail/?aweme_id=7712307970398596218&aid=1128&version_name=23.5.0&device_platform=android&os_ve
+  error: HTTP Error 403: Forbidden
+=== TRY: Playwright ===
+/home/runner/work/craft-anything/craft-anything/scripts/tmp_fetch_douyin.py:279: SyntaxWarning: "\/" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\/"? A raw string is also an option.
+  urls = await page.evaluate("""() => performance.getEntriesByType('resource').map(e => e.name).filter(u => /douyinvod|ixigua|mime_type=video|\/play\//.test(u))""")
+/home/runner/work/craft-anything/craft-anything/scripts/tmp_fetch_douyin.py:421: SyntaxWarning: "\/" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\/"? A raw string is also an option.
+  urls = await page.evaluate("""() => performance.getEntriesByType('resource').map(e => e.name).filter(u => /douyinvod|ixigua|mime_type=video|\/play\//.test(u))""")
+=== Strategy A: share page ===
+Navigating to: https://www.iesdouyin.com/share/video/7712307970398596218/
+MEDIA RESPONSE: 206 video/mp4 https://lf-douyin-pc-web.douyinstatic.com/obj/douyin-pc-web/uuu_265.mp4
+CAPTURED API JSON: https://www.douyin.com/aweme/v1/web/tab/feed/?device_platform=webapp&aid=6383&channel=channel_pc_web&filterGids=&tag_id=&live_insert_type=&count=10&refresh_index=1&video_type_selec len= 178743
+Got render_data, len=139650
+=== Strategy A2: fetch iteminfo from browser context ===
+fetch result for https://www.iesdouyin.com/web/api/v2/aweme/iteminfo/?item_ids=7712307970398596218 -> status= 200 len= 0 err= None
+page.evaluate fetch error: Page.evaluate: Execution context was destroyed, most likely because of a navigation.
+=== Strategy B: desktop page fallback ===
+MEDIA RESPONSE: 206 video/mp4 https://lf-douyin-pc-web.douyinstatic.com/obj/douyin-pc-web/uuu_265.mp4
+MEDIA RESPONSE: 206 video/mp4 https://v5-dy-ov-experiment.zjcdn.com/fa1c2d1ab16798fb9d6425dd70e50c70/6b2018d1/video/tos/cn/tos-cn-ve-15/oowxpi73pQnavgsBIEtKAv0DNgiPA7cIQzAPI/?a=6383&br=660&bt=660&btag=c0000e00008000&cd=0%7C0%7C0%7
+MEDIA RESPONSE: 206 video/mp4 https://v5-dy-ov-experiment.zjcdn.com/fa1c2d1ab16798fb9d6425dd70e50c70/6b2018d1/video/tos/cn/tos-cn-ve-15/oowxpi73pQnavgsBIEtKAv0DNgiPA7cIQzAPI/?a=6383&br=660&bt=660&btag=c0000e00008000&cd=0%7C0%7C0%7
+MEDIA RESPONSE: 206 video/mp4 https://v5-dy-ov-experiment.zjcdn.com/fa1c2d1ab16798fb9d6425dd70e50c70/6b2018d1/video/tos/cn/tos-cn-ve-15/oowxpi73pQnavgsBIEtKAv0DNgiPA7cIQzAPI/?a=6383&br=660&bt=660&btag=c0000e00008000&cd=0%7C0%7C0%7
+CAPTURED API JSON: https://www.douyin.com/aweme/v1/web/aweme/related/?device_platform=webapp&aid=6383&channel=channel_pc_web&aweme_id=7714628649890382243&count=20&filterGids=7714628649890382243&pc_cl len= 692572
+MEDIA RESPONSE: 206 video/mp4 https://v3-web-prime.douyinvod.com/video/tos/cn/tos-cn-ve-15c000-ce/oYGxAOM9RDkmDgIf0e7nBfPJskRoMg9tAkAELV/?a=6383&ch=164&cr=3&dr=0&lr=all&cd=0%7C0%7C0%7C3&cv=1&br=891&bt=891&cs=0&ds=3&ft=L~zg4YX1DyjN
+MEDIA RESPONSE: 200 video/x-flv https://pull-flv-h26.douyincdn.com/stage/stream-697071951977120601_Stage0T000hd.flv?expire=6b29291e&sign=811acd819997b9b4cc6d4683101a423e&arch_hrchy=h1&exp_hrchy=h1&major_anchor_level=common&unique_id
+MEDIA RESPONSE: 200 video/mp4 https://lf6-effectcdn-tos.byteeffecttos.com/obj/ies.fe.effect/73a925431aac3cf511e0fb73158c9be8.mp4
+MEDIA RESPONSE: 206 video/mp4 https://v3-web-prime.douyinvod.com/video/tos/cn/tos-cn-ve-15c000-ce/oYGxAOM9RDkmDgIf0e7nBfPJskRoMg9tAkAELV/?a=6383&ch=164&cr=3&dr=0&lr=all&cd=0%7C0%7C0%7C3&cv=1&br=891&bt=891&cs=0&ds=3&ft=L~zg4YX1DyjN
+MEDIA RESPONSE: 200 video/mp4 https://lf3-effectcdn-tos.byteeffecttos.com/obj/ies.fe.effect/c6b2f994c3b532d088af631d1b6c09e3.mp4
+MEDIA RESPONSE: 200 video/mp4 https://lf6-effectcdn-tos.byteeffecttos.com/obj/ies.fe.effect/73a925431aac3cf511e0fb73158c9be8.mp4
+MEDIA RESPONSE: 200 video/mp4 https://lf3-effectcdn-tos.byteeffecttos.com/obj/ies.fe.effect/c6b2f994c3b532d088af631d1b6c09e3.mp4
+desktop goto error: Page.goto: Timeout 60000ms exceeded.
+Call log:
+  - navigating to "https://www.douyin.com/video/7712307970398596218", waiting until "domcontentloaded"
+
+Clicked .xgplayer-play
+Got share_render_data, len=189040
+Share perf media URLs: 1
+   https://v5-dy-ov-experiment.zjcdn.com/fa1c2d1ab16798fb9d6425dd70e50c70/6b2018d1/video/tos/cn/tos-cn-ve-15/oowxpi73pQnavgsBIEtKAv0DNgiPA7cIQzAPI/?a=6383&br=660&bt=660&btag=c0000e00008000&cd=0%7C0%7C0%7C3&ch=26&cquery=100x
+=== Strategy B2: fetch iteminfo from share page context ===
+fetch result for https://www.iesdouyin.com/web/api/v2/aweme/iteminfo/?item_ids=7712307970398596218 -> status= 200 len= 0 err= None
+Trying direct video URLs as last resort...
+Candidate count: 2
+Trying direct URL: https://v3-web-prime.douyinvod.com/video/tos/cn/tos-cn-ve-15c000-ce/oYGxAOM9RDkmDgIf0e7nBfPJskRoMg9tAkAELV/?a=6383&ch=164&cr=3&dr=0&lr=all&cd=0%7C0%7C0%7C3&cv=1&br=891&bt=891&cs=0&ds=3&ft=L~zg4YX1DyjNdRVQ9wuIFnXhd.HKXtr7
+  downloaded 1049144 bytes from https://v3-web-prime.douyinvod.com/video/tos/cn/tos-cn-ve-15c000-ce/oYGxAOM9RDkmDgIf0e7nBfPJskRoMg9tAkAELV/?a=6383&ch=164&cr=3&dr=0&lr=all&c
+Downloaded from direct URL
+playwright rc= 0
+SUMMARY: {"file": "7712307970398596218.mp4", "size_bytes": 1049144, "size_mb": 1.001, "duration_s": 9.193, "width": 960, "height": 720, "fps": "30/1", "video_codec": "h264", "audio_codec": "aac", "bit_rate": "912994", "title": "", "author": "", "uploader_id": "", "webpage_url": "https://www.douyin.com/video/7712307970398596218", "source_video_id": "7712307970398596218", "method": "direct_video_url", "warning": "downloaded without matching aweme metadata; verify content"}
+=== END ===
+rc=0
+Mon Dec 14 13:27:54 UTC 2026
