@@ -1,52 +1,84 @@
 name: tmp-douyin-dl
 on:
+  push:
+    paths:
+      - 'douyin-trigger.json'
   workflow_dispatch:
     inputs:
       video_id:
         description: 'Douyin video id'
         required: true
         type: string
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: tmp-douyin-dl
+  cancel-in-progress: false
+
 jobs:
   download:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+          fetch-depth: 1
+
+      - name: Resolve inputs
+        id: in
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "video_id=${{ inputs.video_id }}" >> "$GITHUB_OUTPUT"
+            echo "out_dir=douyin-original" >> "$GITHUB_OUTPUT"
+          else
+            echo "video_id=$(jq -r .video_id douyin-trigger.json)" >> "$GITHUB_OUTPUT"
+            echo "out_dir=$(jq -r '.out_dir // "douyin-original"' douyin-trigger.json)" >> "$GITHUB_OUTPUT"
+          fi
+          echo "Resolved video_id=$(grep video_id "$GITHUB_OUTPUT" | tail -1)"
+
       - name: Install tools
         run: |
+          set -euo pipefail
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg jq
           python3 -m pip install -q -U yt-dlp
+
       - name: Download video
+        id: dl
         env:
-          VID: ${{ inputs.video_id }}
+          VID: ${{ steps.in.outputs.video_id }}
+          OUT_DIR: ${{ steps.in.outputs.out_dir }}
         run: |
           set -euo pipefail
-          mkdir -p out
-          META_OK=0
+          mkdir -p "$OUT_DIR"
+          rm -f "$OUT_DIR"/* || true
 
           echo "=== TRY 1: yt-dlp ==="
           if yt-dlp --no-warnings --no-playlist \
-              -f "bestvideo*+bestaudio/best" \
+              -f "bv*+ba/b" \
               --merge-output-format mp4 \
-              -o "out/%(id)s.%(ext)s" \
+              -o "$OUT_DIR/%(id)s.%(ext)s" \
               --write-info-json \
-              "https://www.douyin.com/video/${VID}" 2>&1 | tail -40; then
+              "https://www.douyin.com/video/${VID}" 2>&1 | tail -60; then
             echo "yt-dlp exit 0"
           else
             echo "yt-dlp failed, exit $?"
           fi
 
-          FILE=$(ls out/${VID}.mp4 out/${VID}.webm out/${VID}.mkv 2>/dev/null | head -1 || true)
-          if [ -z "$FILE" ]; then
-            # maybe yt-dlp saved with different extension
-            FILE=$(find out -maxdepth 1 -type f \( -name '*.mp4' -o -name '*.webm' -o -name '*.mkv' -o -name '*.mov' \) | head -1 || true)
-          fi
+          FILE=$(find "$OUT_DIR" -maxdepth 1 -type f \( -name '*.mp4' -o -name '*.webm' -o -name '*.mkv' -o -name '*.mov' \) | head -1 || true)
 
           if [ -z "$FILE" ]; then
-            echo "=== TRY 2: direct iesdouyin API ==="
+            echo "=== TRY 2: direct iesdouyin API (no-watermark) ==="
             python3 - <<'PY'
           import json, urllib.request, sys, os, re, ssl
           vid = os.environ['VID']
+          out_dir = os.environ['OUT_DIR']
           headers = {
               'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) EdgiOS/121.0.2277.107 Version/17.0 Mobile/15E148 Safari/604.1',
               'Referer': 'https://www.douyin.com/',
@@ -56,34 +88,34 @@ jobs:
           def fetch(url):
               req = urllib.request.Request(url, headers=headers)
               return urllib.request.urlopen(req, timeout=30, context=ctx)
-          # Try multiple endpoints
           apis = [
               f'https://www.iesdouyin.com/web/api/v2/aweme/iteminfo/?item_ids={vid}',
               f'https://www.iesdouyin.com/aweme/v1/web/aweme/detail/?aweme_id={vid}&aid=1128&version_name=23.5.0&device_platform=android&os_version=2333',
           ]
           item = None
+          last_err = None
           for api in apis:
               try:
-                  print('Trying API:', api[:100])
+                  print('Trying API:', api[:120])
                   resp = fetch(api)
                   raw = resp.read().decode('utf-8', errors='ignore')
                   data = json.loads(raw)
                   items = data.get('item_list') or []
                   if not items:
-                      # v1 detail shape
                       aweme = data.get('aweme_detail')
                       if aweme:
                           items = [aweme]
                   if items:
                       item = items[0]
-                      print('Got item from', api[:60])
+                      print('Got item from', api[:80])
                       break
                   else:
                       print('No items, keys=', list(data.keys())[:10])
               except Exception as e:
+                  last_err = e
                   print('API failed:', e)
           if not item:
-              print('ALL API METHODS FAILED')
+              print('ALL API METHODS FAILED', last_err)
               sys.exit(2)
           meta = {
               'desc': item.get('desc',''),
@@ -94,37 +126,28 @@ jobs:
               'create_time': item.get('create_time'),
               'duration': (item.get('video') or {}).get('duration', 0),
           }
-          with open('out/meta_api.json','w') as f: json.dump(meta, f, ensure_ascii=False, indent=2)
+          with open(os.path.join(out_dir,'meta_api.json'),'w') as f: json.dump(meta, f, ensure_ascii=False, indent=2)
           print('META:', json.dumps(meta, ensure_ascii=False))
           video = item.get('video') or {}
-          # Try to get highest quality no-watermark URL
           candidates = []
-          # bit_rate list often has higher quality variants
           for br in (video.get('bit_rate') or []):
               pa = br.get('play_addr') or {}
               for u in (pa.get('url_list') or []):
-                  candidates.append(('bit_rate', u, br.get('bit_rate'), br.get('play_addr',{}).get('width'), br.get('play_addr',{}).get('height')))
-          # fallback to play_addr
+                  candidates.append(('bit_rate', u, br.get('bit_rate'), pa.get('width'), pa.get('height')))
           play_addr = video.get('play_addr') or {}
           for u in (play_addr.get('url_list') or []):
               candidates.append(('play_addr', u, None, play_addr.get('width'), play_addr.get('height')))
-          # download_addr sometimes has wm-free
           download_addr = video.get('download_addr') or {}
           for u in (download_addr.get('url_list') or []):
               candidates.append(('download_addr', u, None, None, None))
-          
           print(f'Found {len(candidates)} candidate URLs')
-          
           def nowm(u):
               u2 = u.replace('playwm', 'play')
               u2 = re.sub(r'ratio=\d+p', 'ratio=default', u2)
               u2 = re.sub(r'watermark=\d+', 'watermark=0', u2)
               return u2
-          
-          # Prefer bit_rate (highest quality) then play_addr, all converted to no-wm
           seen = set()
           ordered = []
-          # sort bit_rate by bit_rate desc
           br_cands = [(s,u,br,w,h) for s,u,br,w,h in candidates if s=='bit_rate']
           br_cands.sort(key=lambda x: x[2] or 0, reverse=True)
           for s,u,br,w,h in br_cands + [(s,u,br,w,h) for s,u,br,w,h in candidates if s!='bit_rate']:
@@ -132,18 +155,18 @@ jobs:
               if nu not in seen:
                   seen.add(nu)
                   ordered.append((s,nu,br,w,h))
-          
           ok = False
           for i,(src,u,br,w,h) in enumerate(ordered):
               try:
-                  print(f'Trying candidate {i} src={src} br={br} {w}x{h} url={u[:120]}')
+                  print(f'Trying candidate {i} src={src} br={br} {w}x{h} url={u[:140]}')
                   req = urllib.request.Request(u, headers=headers)
                   r = urllib.request.urlopen(req, timeout=120, context=ctx)
                   data = r.read()
                   if len(data) < 10000:
                       print('  too small:', len(data))
                       continue
-                  with open(f'out/{vid}.mp4','wb') as f: f.write(data)
+                  out_path = os.path.join(out_dir, f'{vid}.mp4')
+                  with open(out_path,'wb') as f: f.write(data)
                   print(f'  DOWNLOADED {len(data)} bytes from candidate {i}')
                   ok = True
                   break
@@ -155,7 +178,7 @@ jobs:
           PY
           fi
 
-          FILE=$(find out -maxdepth 1 -type f \( -name '*.mp4' -o -name '*.webm' -o -name '*.mkv' -o -name '*.mov' \) | head -1 || true)
+          FILE=$(find "$OUT_DIR" -maxdepth 1 -type f \( -name '*.mp4' -o -name '*.webm' -o -name '*.mkv' -o -name '*.mov' \) | head -1 || true)
           if [ -z "$FILE" ]; then
             echo "NO FILE DOWNLOADED"
             exit 1
@@ -164,45 +187,71 @@ jobs:
           echo "=== FINAL FILE ==="
           ls -lh "$FILE"
           echo "=== FFPROBE ==="
-          ffprobe -v quiet -print_format json -show_format -show_streams "$FILE" | tee out/ffprobe.json
+          ffprobe -v quiet -print_format json -show_format -show_streams "$FILE" | tee "$OUT_DIR/ffprobe.json"
           echo "=== META SUMMARY ==="
           python3 - <<PY
           import json, os, glob
-          f = "$FILE"
+          out_dir = os.environ['OUT_DIR']
+          files = glob.glob(os.path.join(out_dir,'*.mp4')) + glob.glob(os.path.join(out_dir,'*.webm')) + glob.glob(os.path.join(out_dir,'*.mkv'))
+          f = files[0]
           size = os.path.getsize(f)
-          probe = json.load(open('out/ffprobe.json'))
+          probe = json.load(open(os.path.join(out_dir,'ffprobe.json')))
           streams = probe.get('streams',[])
           v = next((s for s in streams if s.get('codec_type')=='video'), {})
+          a = next((s for s in streams if s.get('codec_type')=='audio'), {})
           fmt = probe.get('format',{})
-          # try to read yt-dlp info
           info = {}
-          for p in glob.glob('out/*.info.json'):
+          for p in glob.glob(os.path.join(out_dir,'*.info.json')):
               try:
                   info = json.load(open(p))
               except: pass
           api_meta = {}
-          if os.path.exists('out/meta_api.json'):
-              api_meta = json.load(open('out/meta_api.json'))
+          if os.path.exists(os.path.join(out_dir,'meta_api.json')):
+              api_meta = json.load(open(os.path.join(out_dir,'meta_api.json')))
           summary = {
               'file': os.path.basename(f),
               'size_bytes': size,
-              'size_mb': round(size/1024/1024, 2),
-              'duration_s': float(fmt.get('duration') or info.get('duration') or (api_meta.get('duration',0)/1000) or 0),
+              'size_mb': round(size/1024/1024, 3),
+              'duration_s': round(float(fmt.get('duration') or info.get('duration') or (api_meta.get('duration',0)/1000) or 0), 3),
               'width': v.get('width') or info.get('width'),
               'height': v.get('height') or info.get('height'),
-              'codec': v.get('codec_name'),
+              'fps': v.get('avg_frame_rate'),
+              'video_codec': v.get('codec_name'),
+              'audio_codec': a.get('codec_name'),
               'bit_rate': fmt.get('bit_rate'),
-              'title': info.get('description') or info.get('title') or api_meta.get('desc') or '',
-              'author': info.get('uploader') or info.get('creator') or info.get('channel') or api_meta.get('author') or '',
+              'title': (info.get('description') or info.get('title') or api_meta.get('desc') or '').strip(),
+              'author': (info.get('uploader') or info.get('creator') or info.get('channel') or api_meta.get('author') or '').strip(),
               'uploader_id': info.get('uploader_id') or api_meta.get('author_unique_id') or '',
-              'webpage_url': info.get('webpage_url') or '',
+              'webpage_url': info.get('webpage_url') or f"https://www.douyin.com/video/{os.environ['VID']}",
+              'source_video_id': os.environ['VID'],
+              'method': 'yt-dlp' if info else 'iesdouyin_api_fallback',
           }
           print(json.dumps(summary, ensure_ascii=False, indent=2))
-          with open('out/summary.json','w') as fp: json.dump(summary, fp, ensure_ascii=False, indent=2)
+          with open(os.path.join(out_dir,'summary.json'),'w') as fp: json.dump(summary, fp, ensure_ascii=False, indent=2)
           PY
-      - name: Upload artifact
+          echo "file=$(basename "$FILE")" >> "$GITHUB_OUTPUT"
+
+      - name: Commit results back to branch
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A "${{ steps.in.outputs.out_dir }}"
+          # also add trigger for traceability
+          git add -A douyin-trigger.json || true
+          if git diff --cached --quiet; then
+            echo "Nothing to commit."
+          else
+            git commit -m "chore: fetch douyin original video ${{ steps.in.outputs.video_id }}"
+            git push
+          fi
+
+      - name: Upload as artifact
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: douyin-video
-          path: out/
-          if-no-files-found: error
+          name: douyin-original
+          path: ${{ steps.in.outputs.out_dir }}/
+          if-no-files-found: warn
+          retention-days: 7
