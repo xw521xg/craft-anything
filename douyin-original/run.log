@@ -1,7 +1,7 @@
 === START ===
 VID=7712307970398596218
 OUT_DIR=douyin-original
-Mon Dec 14 12:49:44 UTC 2026
+Mon Dec 14 12:52:23 UTC 2026
 === TRY 1: yt-dlp ===
 2026.12.12
 [debug] Command-line config: ['-v', '--no-playlist', '-f', 'bv*+ba/b', '--merge-output-format', 'mp4', '-o', 'douyin-original/%(id)s.%(ext)s', '--write-info-json', 'https://www.douyin.com/video/7712307970398596218']
@@ -101,7 +101,15 @@ Trying API: https://www.douyin.com/aweme/v1/web/aweme/detail/?aweme_id=771230797
   API failed: HTTP Error 403: Forbidden
 ALL API METHODS FAILED
 API fallback exit code: 2
+FILE after Try 2: <none>
+=== TRY 3: Playwright browser capture ===
+Navigating to share page: https://www.iesdouyin.com/share/video/7712307970398596218/
+Got RENDER_DATA / router data, len= 1344
+Trying mobile page...
+Trying to parse render_data...
+No item found from playwright capture
+Playwright exit code: 2
 === FINAL FILE: <none> ===
 NO FILE DOWNLOADED
 === END ===
-Mon Dec 14 12:49:49 UTC 2026
+Mon Dec 14 12:52:43 UTC 2026
