@@ -1,0 +1,5 @@
+# 通用禁止项 v1.0 — 每段提示词末尾粘贴，允许追加 1-2 项，不许少于 8 项
+no redesign, no chibi, no shorter legs, no longer neck, no big round eyes, no heavy blush,
+no teeth, no big smile, no wink, no twin tails, no low ponytail, no bun, no hair accessory,
+no extra bow, no pockets, no open chest, no other people, no text, no subtitle, no watermark,
+no lens flare, no brightness change, no colour shift, no camera cut, no zoom, no slow motion

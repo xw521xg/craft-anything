@@ -1,0 +1,37 @@
+# IDENTITY LOCK — HINATA-01 v1.0 (逐字复制, 不要改写)
+# 用法: FULL=新场景首段 / MID=同场景接力 / TAG=尾帧接续
+# ------------------------------------------------------------
+
+[FULL]
+IDENTITY — HINATA (fixed, do not redesign):
+A 17-year-old Japanese schoolgirl, 158 cm, 7.2-head proportion, slim build, slender neck.
+Hair: honey-blonde (#E4B267) long straight hair to below the shoulder blades; straight fringe with a
+slight centre part; two thin cheek locks falling to the collarbone; a HIGH ponytail tied behind her
+right ear with one large dark-red (#A8232C) ribbon bow, the tail falling onto her right shoulder.
+Eyes: crimson-red iris (#D63B42) with a darker crimson rim, half-lidded relaxed gaze, slightly
+downturned outer corners, one hard catchlight; thin straight light-brown brows; almost no blush.
+Face: small nose, soft short chin, small mouth with a level or very slightly downward lip line;
+calm and reserved, never a big grin, never showing teeth.
+Wardrobe: beige knit cardigan (#DCC7A4) buttoned closed with three cream buttons, ribbed hem band,
+no pockets; navy (#2C3358) sailor collar with two thin white stripes over a white blouse; one large
+dark-red butterfly bow pinned at the centre of her chest; navy tartan pleated skirt; black knee socks;
+dark-brown loafers.
+Keep this exact face, hair, ribbon and costume in every frame.
+
+[MID]
+HINATA: 17-y-o schoolgirl, honey-blonde long straight hair, straight fringe, two collarbone-length
+cheek locks, HIGH ponytail behind the right ear with a large dark-red ribbon bow, crimson-red
+half-lidded eyes with slightly downturned corners, thin straight brows, level small mouth, almost no
+blush; beige buttoned knit cardigan, navy two-stripe sailor collar, one large dark-red chest bow,
+navy tartan pleated skirt. Keep her identical in every frame.
+
+[TAG]
+honey-blonde HIGH ponytail with a large dark-red ribbon bow, crimson-red half-lidded eyes, beige
+buttoned knit cardigan, navy two-stripe sailor collar with one large dark-red chest bow, navy tartan
+pleated skirt.
+
+[NEGATIVE — 每段必带]
+no redesign, no chibi, no shorter legs, no longer neck, no big round eyes, no heavy blush,
+no teeth, no big smile, no wink, no twin tails, no low ponytail, no bun, no hair accessory,
+no extra bow, no pockets, no open chest, no other people, no text, no subtitle, no watermark,
+no lens flare, no brightness change, no colour shift, no camera cut, no zoom, no slow motion

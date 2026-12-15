@@ -1,0 +1,35 @@
+# ===== SHOT PROMPT TEMPLATE v1.0 (HINATA-01) =====
+# 用法: 复制整块 -> 只替换 [ ] 里的内容 -> 存为 prompts/S0X.txt
+# 顺序不可改; 目标长度 180-260 词英文
+# ==============================================
+
+[1 REFERENCE] Use the attached image as the exact identity of the character. [The attached frame is the
+first frame of this shot; start from it unchanged. / Image 1 defines the framing, image 2 defines who she is.]
+
+[2 IDENTITY] <<< 粘贴 identity/IDENTITY_LOCK.txt 的 FULL / MID / TAG，一字不改 >>>
+
+[3 WARDROBE] <<< W-B / W-O / W-C 的一行标签 >>>
+
+[4 PLACE] [时间], [地点]; [大结构 + 尺度, 例: chain-link fence, the top rail at her chest height];
+[背景道具, 例: an elevated railway, a low city skyline]; [空气感, 例: hazy evening air with floating dust].
+
+[5 LIGHT] [L1/L2/L3/L4 的物理句子]; the sun does not move and the sky colours do not change during the
+shot; only hair and skirt move.
+
+[6 ACTION] 0.0-[x]s: [姿态 + 起点]. [x]-[y]s: [1 个变化, 含眼睑/视线]. [y]-[z]s: [事件触发, 例: train passes].
+[z]-10.0s: [反应 + 静止; 表情用机械描述, 不用形容词].
+
+[7 CAMERA] [景别], [镜头 mm], [运动 + 幅度 + 起止], [头位/留白], no cut, no zoom, no camera shake.
+
+[8 NEGATIVE] no redesign, no big smile, no teeth, no heavy blush, no twin tails, no low ponytail, no bun,
+no pockets, no other people, no text, no lens flare, no colour shift, no camera cut, no abrupt motion.
+
+# ---------- 自查（发出去之前） ----------
+# [ ] 身份锚至少 1 个在框内，优先马尾红结
+# [ ] 动作只有 1 个（+ 最多 1 个微反应），且在第 7 秒前完成
+# [ ] 景别变化 ≤1.5x，机位旋转 ≤45°
+# [ ] 光块有"10 秒不变"契约
+# [ ] 禁止项 8-12 项，压轴
+# [ ] 最后 1.5s 是"完全静止"
+# [ ] 没有形容词情绪、没有"slowly"这类无锚副词
+# [ ] 没有文字招牌 / 其他人物
