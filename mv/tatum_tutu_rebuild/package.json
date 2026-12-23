@@ -1,0 +1,12 @@
+{
+  "name": "tatum-tutu-mv-rebuild",
+  "version": "1.0.0",
+  "private": true,
+  "description": "逐帧代码合成的 MV 复刻",
+  "scripts": {
+    "render": "./render.sh"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1"
+  }
+}
