@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import asyncio, json, re, os, sys, urllib.request, ssl, traceback
+import asyncio, json, re, os, sys, urllib.request, ssl, traceback, subprocess
 
 VID = os.environ.get('VID', '')
 OUT_DIR = os.environ.get('OUT_DIR', 'douyin-original')
@@ -476,6 +476,9 @@ async def main_async():
                 if isinstance(v, str) and len(v) > 50:
                     with open(os.path.join(out_dir, f'{k}.txt'), 'w') as f:
                         f.write(v)
+            full = {k: v for k, v in captured.items() if k not in ('render_data','share_render_data')}
+            with open(os.path.join(out_dir, 'playwright_debug_full.json'), 'w') as f:
+                json.dump(full, f, ensure_ascii=False, indent=2)
 
         save_debug()
 
@@ -526,14 +529,31 @@ async def main_async():
                 try:
                     for try_url in [nowm(u), u]:
                         log('Trying direct URL:', try_url[:220])
-                        ok = download_url(try_url, out_path, headers={'Referer': 'https://www.douyin.com/'})
+                        cand_path = os.path.join(out_dir, 'candidates')
+                        os.makedirs(cand_path, exist_ok=True)
+                        cf = os.path.join(cand_path, f'cand_{len(os.listdir(cand_path))}.mp4')
+                        ok = download_url(try_url, cf, headers={'Referer': 'https://www.douyin.com/'})
                         if ok:
-                            # sanity check: reject tiny placeholder-like files
-                            size = os.path.getsize(out_path)
+                            size = os.path.getsize(cf)
                             if size < 500_000:
                                 log(f'  downloaded file too small ({size} bytes), skipping')
-                                os.remove(out_path)
+                                os.remove(cf)
                                 continue
+                            probe = {}
+                            try:
+                                pr = subprocess.run(['ffprobe','-v','quiet','-print_format','json','-show_streams','-show_format',cf], capture_output=True, text=True, timeout=30)
+                                probe = json.loads(pr.stdout)
+                            except Exception as e:
+                                log('  ffprobe err', e)
+                            vstream = next((x for x in probe.get('streams',[]) if x.get('codec_type')=='video' and x.get('width')), None)
+                            log('  PROBE video:', bool(vstream), 'dur=', probe.get('format',{}).get('duration'), 'w=', vstream.get('width') if vstream else None)
+                            if not vstream:
+                                log('  no video stream, skipping candidate')
+                                continue
+                            import shutil as _sh
+                            _sh.copyfile(cf, out_path)
+                            with open(os.path.join(out_dir, 'chosen_candidate.json'), 'w') as f:
+                                json.dump({'url': try_url, 'probe': probe}, f, ensure_ascii=False, indent=2)
                             with open(os.path.join(out_dir, 'meta_playwright.json'), 'w') as f:
                                 json.dump({'source': 'direct_video_url', 'url': try_url[:1000], 'original': u[:1000], 'warning': 'downloaded without matching aweme metadata; verify content'}, f, ensure_ascii=False, indent=2)
                             log('Downloaded from direct URL')
