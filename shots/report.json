@@ -1,0 +1,131 @@
+{
+  "url": "file:///home/runner/work/craft-anything/craft-anything/christmas-trees-laibr-20261224/index.html",
+  "desktop": [
+    {
+      "scrollW": 1440,
+      "clientW": 1440,
+      "scrollH": 963,
+      "clientH": 900,
+      "canvasW": 1344,
+      "canvasH": 756,
+      "brightSamples": 23070,
+      "title": "1 / 8 · 星光金愿",
+      "style": 1
+    },
+    {
+      "scrollW": 1440,
+      "clientW": 1440,
+      "scrollH": 963,
+      "clientH": 900,
+      "canvasW": 1344,
+      "canvasH": 756,
+      "brightSamples": 24418,
+      "title": "2 / 8 · 极光银铃",
+      "style": 2
+    },
+    {
+      "scrollW": 1440,
+      "clientW": 1440,
+      "scrollH": 963,
+      "clientH": 900,
+      "canvasW": 1344,
+      "canvasH": 756,
+      "brightSamples": 20915,
+      "title": "3 / 8 · 星尘旋涡",
+      "style": 3
+    },
+    {
+      "scrollW": 1440,
+      "clientW": 1440,
+      "scrollH": 963,
+      "clientH": 900,
+      "canvasW": 1344,
+      "canvasH": 756,
+      "brightSamples": 636,
+      "title": "4 / 8 · 一笔霜线",
+      "style": 4
+    },
+    {
+      "scrollW": 1440,
+      "clientW": 1440,
+      "scrollH": 963,
+      "clientH": 900,
+      "canvasW": 1344,
+      "canvasH": 756,
+      "brightSamples": 0,
+      "title": "5 / 8 · 粉雪爱心",
+      "style": 5
+    },
+    {
+      "scrollW": 1440,
+      "clientW": 1440,
+      "scrollH": 963,
+      "clientH": 900,
+      "canvasW": 1344,
+      "canvasH": 756,
+      "brightSamples": 0,
+      "title": "6 / 8 · 雾凇诗码",
+      "style": 6
+    },
+    {
+      "scrollW": 1440,
+      "clientW": 1440,
+      "scrollH": 963,
+      "clientH": 900,
+      "canvasW": 1344,
+      "canvasH": 756,
+      "brightSamples": 0,
+      "title": "7 / 8 · 鲸跃金光",
+      "style": 7
+    },
+    {
+      "scrollW": 1440,
+      "clientW": 1440,
+      "scrollH": 963,
+      "clientH": 900,
+      "canvasW": 1344,
+      "canvasH": 756,
+      "brightSamples": 0,
+      "title": "8 / 8 · 星落圣诞夜",
+      "style": 8
+    }
+  ],
+  "mobile": [
+    {
+      "scrollW": 390,
+      "clientW": 390,
+      "scrollH": 844,
+      "clientH": 844,
+      "canvasW": 372,
+      "canvasH": 279,
+      "brightSamples": 0,
+      "title": "1 / 8 · 星光金愿",
+      "style": 1
+    },
+    {
+      "scrollW": 390,
+      "clientW": 390,
+      "scrollH": 844,
+      "clientH": 844,
+      "canvasW": 372,
+      "canvasH": 279,
+      "brightSamples": 0,
+      "title": "4 / 8 · 一笔霜线",
+      "style": 4
+    },
+    {
+      "scrollW": 390,
+      "clientW": 390,
+      "scrollH": 844,
+      "clientH": 844,
+      "canvasW": 372,
+      "canvasH": 279,
+      "brightSamples": 0,
+      "title": "8 / 8 · 星落圣诞夜",
+      "style": 8
+    }
+  ],
+  "errors": [
+    "pageerror:st.cone is not iterable"
+  ]
+}
