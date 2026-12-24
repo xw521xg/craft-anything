@@ -545,7 +545,7 @@ scenes[4]=function(dt,st){
 };
 
 /* 6 · 雾凇诗码 */
-scenes[6]=function(dt,st){
+scenes[5]=function(dt,st){
   sky('#030814','#071524');stars(130,77);aurora(t,.9,90);
   ctx.save();ctx.fillStyle='#02060b';ctx.beginPath();ctx.moveTo(0,VH);
   for(let x=0;x<=VW;x+=22)ctx.lineTo(x,340+Math.sin(x*.0045+2)*48+Math.sin(x*.013)*16);
@@ -581,7 +581,7 @@ scenes[6]=function(dt,st){
 };
 
 /* 7 · 鲸跃金光 */
-scenes[7]=function(dt,st){
+scenes[6]=function(dt,st){
   sky('#02050e','#051024');stars(160,88);
   const waterY=582, cxT=910, top=155, bottom=580, maxW=205, g=easeOut((t-1.4)/2.5);
   // whale leap cycle
@@ -645,7 +645,7 @@ const PALETTES=[
  {needle:'#9b6b2f',needle2:'#d7a658',garland:'#fff0b8',ball:['#ffdf7c','#ffffff','#e75b4a'],gift:'#b6832e'}
 ];
 const BLESS=['愿你被温柔照亮，岁岁平安。','愿你想念的人，也在想念着你。','把这一夜的星光，悄悄送给你。'];
-scenes[8]=function(dt,st){
+scenes[7]=function(dt,st){
   const pal=PALETTES[st.theme||0];
   sky('#051029','#0b2444');aurora(t,.95,45);stars(190,101);
   // mountain ranges
