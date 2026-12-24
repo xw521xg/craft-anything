@@ -108,6 +108,10 @@ footer a{color:var(--gold);text-decoration:none}
 'use strict';
 const VW=1280, VH=720;
 const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+window.__draws=[];
+const _arc=ctx.arc.bind(ctx), _ell=ctx.ellipse.bind(ctx);
+ctx.arc=function(x,y,r,a,b,c){if(y>480&&r<100&&window.__draws.length<12)window.__draws.push(['arc',x,y,r]);return _arc(x,y,r,a,b,c);};
+ctx.ellipse=function(x,y,rx,ry,rot,a,b,c){if(y>480&&rx<200&&window.__draws.length<12)window.__draws.push(['ellipse',x,y,rx,ry]);return _ell(x,y,rx,ry,rot,a,b,c);};
 const stage=document.getElementById('stage');
 const tabsEl=document.getElementById('tabs');
 const capTitle=document.getElementById('capTitle'), capDesc=document.getElementById('capDesc');
@@ -163,6 +167,7 @@ function drawText(text,x,y,size,color,a=1,align='center',font=null,shadow=0){
 }
 function star(x,y,r,color,spikes=5,a=1,flare=true){
   if(a<=0)return;
+  if(y>400&&window.__draws.length<12)window.__draws.push(['star',x,y,r]);
   ctx.save();ctx.globalAlpha=a;ctx.translate(x,y);
   ctx.beginPath();
   for(let i=0;i<spikes*2;i++){const ang=-Math.PI/2+i*Math.PI/spikes;const rr=i%2===0?r:r*.44;
