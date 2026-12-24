@@ -207,13 +207,17 @@ function aurora(tm,strength=1,yBase=120){
     gr.addColorStop(0,hue+0+')');gr.addColorStop(.22,hue+(.22*strength)+')');
     gr.addColorStop(.6,hue+(.06*strength)+')');gr.addColorStop(1,'rgba(20,70,90,0)');
     ctx.fillStyle=gr;ctx.fill();
-    // curtain stripes
-    for(let x=20;x<VW;x+=26){
-      const yy=yBase+k*26+Math.sin(x*.0048+phase)*44+Math.sin(x*.011-phase*.7)*18;
-      const a=(.035+.05*(.5+.5*Math.sin(x*.02+phase*2)))*strength;
-      const sg=ctx.createLinearGradient(x,yy,x,yy+170);
-      sg.addColorStop(0,`rgba(90,245,190,${a})`);sg.addColorStop(1,'rgba(70,200,180,0)');
-      ctx.fillStyle=sg;ctx.fillRect(x,yy,8,170);
+    // soft aurora curtains (varying width, gentle vertical fade)
+    for(let x=10;x<VW;x+=34){
+      const jitter=Math.sin(x*.037+phase*1.3)*16;
+      const xx=x+jitter;
+      const yy=yBase+k*26+Math.sin(xx*.0048+phase)*44+Math.sin(xx*.011-phase*.7)*18;
+      const a=(.012+.035*(.5+.5*Math.sin(x*.014+phase*2)))*strength;
+      const w=18+22*(.5+.5*Math.sin(x*.021+phase));
+      const sg=ctx.createLinearGradient(xx,yy,xx,yy+190);
+      sg.addColorStop(0,`rgba(90,245,190,0)`);sg.addColorStop(.18,`rgba(90,245,190,${a})`);
+      sg.addColorStop(.55,`rgba(70,220,180,${a*.42})`);sg.addColorStop(1,'rgba(70,200,180,0)');
+      ctx.fillStyle=sg;ctx.fillRect(xx,yy,w,190);
     }
   }
   ctx.restore();
@@ -356,9 +360,7 @@ function initOnce(idx){
   if(sceneState[idx])return sceneState[idx];
   const st={};
   st.snow=makeSnow(140,100+idx);
-  if(idx===0||idx===1||idx===2||idx===4||idx===5||idx===6){
-    st.cone=makeCone(idx===4?1500:1200,200+idx);
-  }
+  st.cone=makeCone(idx===4?2200:1900,200+idx);
   if(idx===6){
     // whale outline: curved leaping body + fins + fluke, sampled into particles
     const r=rng(777);const pts=[];
@@ -416,8 +418,8 @@ scenes[1]=function(dt,st){
     spawnFirework(140+r()*1000,90+r()*190,['#e9fbff','#b8e8ff','#d5b6ff','#8ef2c8'],46);
   fireworks(bursts,dt);
   const cx=640,top=115,bottom=615,maxW=238,g=easeOut(t/2.5);
-  pineBranches(cx,top,bottom,maxW*g,7,'#bfe9ff',.92*g,'frost',g,44);
-  particleCone(cx,top,bottom,maxW*g,st.cone,'#d9f2ff','#9dd8ff',.85,g,t*.2);
+  pineBranches(cx,top,bottom,maxW*g,9,'#bfe9ff',.98*g,'frost',g,44);
+  particleCone(cx,top,bottom,maxW*g,st.cone,'#d9f2ff','#9dd8ff',.95,g,t*.2);
   ctx.save();ctx.globalCompositeOperation='lighter';
   spiral(cx,top+16,bottom-12,maxW*g,5.3,'#d6f3ff',.88*g,-t*.22,1.6,{n:16});
   ctx.restore();
