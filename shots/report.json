@@ -8,7 +8,7 @@
       "clientH": 900,
       "canvasW": 1344,
       "canvasH": 756,
-      "brightSamples": 23070,
+      "brightSamples": 23762,
       "title": "1 / 8 · 星光金愿",
       "style": 1
     },
@@ -19,7 +19,7 @@
       "clientH": 900,
       "canvasW": 1344,
       "canvasH": 756,
-      "brightSamples": 24418,
+      "brightSamples": 25267,
       "title": "2 / 8 · 极光银铃",
       "style": 2
     },
@@ -30,7 +30,7 @@
       "clientH": 900,
       "canvasW": 1344,
       "canvasH": 756,
-      "brightSamples": 20915,
+      "brightSamples": 21874,
       "title": "3 / 8 · 星尘旋涡",
       "style": 3
     },
@@ -41,7 +41,7 @@
       "clientH": 900,
       "canvasW": 1344,
       "canvasH": 756,
-      "brightSamples": 636,
+      "brightSamples": 3937,
       "title": "4 / 8 · 一笔霜线",
       "style": 4
     },
@@ -52,7 +52,7 @@
       "clientH": 900,
       "canvasW": 1344,
       "canvasH": 756,
-      "brightSamples": 0,
+      "brightSamples": 5207,
       "title": "5 / 8 · 粉雪爱心",
       "style": 5
     },
@@ -126,6 +126,6 @@
     }
   ],
   "errors": [
-    "pageerror:st.cone is not iterable"
+    "pageerror:scenes[cur] is not a function"
   ]
 }
