@@ -1,0 +1,21 @@
+HTTP/2 200 
+date: Thu, 24 Dec 2026 04:58:19 GMT
+content-type: video/mp4
+content-length: 37588269
+cf-placement: local-PDX
+accept-ranges: bytes
+access-control-allow-origin: *
+cache-control: no-store
+content-disposition: inline; filename*=UTF-8''download.mp4
+access-control-expose-headers: Content-Range, Accept-Ranges
+server-timing: ttfb;dur=7799
+x-journey-id: 3551efda-ccba-422c-a03b-5241c2ea873c
+x-request-id: fda0e65d-2083-4751-b6cd-60a4de558443
+strict-transport-security: max-age=2592000
+speculation-rules: "/cdn-cgi/speculation"
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=ofEDilFF3NRW5mCsatBd5K79KZIXRo9ytUMrW2V0j9jplOqad1QKlNMidHQaneTaDyVY3v%2FrtD2GqhJrGmT8OPML775p%2FWC%2FUW%2Fx5QW3tESomEru80WK2xiJHrrhUGFWhjwFD6jb"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+server: cloudflare
+cf-ray: a6ed078cbbd2b7b9-PDX
+alt-svc: h3=":443"; ma=86400
+
