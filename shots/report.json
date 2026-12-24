@@ -8,7 +8,7 @@
       "clientH": 900,
       "canvasW": 1344,
       "canvasH": 756,
-      "brightSamples": 23762,
+      "brightSamples": 23805,
       "title": "1 / 8 · 星光金愿",
       "style": 1
     },
@@ -19,7 +19,7 @@
       "clientH": 900,
       "canvasW": 1344,
       "canvasH": 756,
-      "brightSamples": 25267,
+      "brightSamples": 25311,
       "title": "2 / 8 · 极光银铃",
       "style": 2
     },
@@ -30,7 +30,7 @@
       "clientH": 900,
       "canvasW": 1344,
       "canvasH": 756,
-      "brightSamples": 21874,
+      "brightSamples": 21835,
       "title": "3 / 8 · 星尘旋涡",
       "style": 3
     },
@@ -41,7 +41,7 @@
       "clientH": 900,
       "canvasW": 1344,
       "canvasH": 756,
-      "brightSamples": 3937,
+      "brightSamples": 3917,
       "title": "4 / 8 · 一笔霜线",
       "style": 4
     },
@@ -52,7 +52,7 @@
       "clientH": 900,
       "canvasW": 1344,
       "canvasH": 756,
-      "brightSamples": 5207,
+      "brightSamples": 5170,
       "title": "5 / 8 · 粉雪爱心",
       "style": 5
     },
@@ -63,7 +63,7 @@
       "clientH": 900,
       "canvasW": 1344,
       "canvasH": 756,
-      "brightSamples": 0,
+      "brightSamples": 19295,
       "title": "6 / 8 · 雾凇诗码",
       "style": 6
     },
@@ -74,7 +74,7 @@
       "clientH": 900,
       "canvasW": 1344,
       "canvasH": 756,
-      "brightSamples": 0,
+      "brightSamples": 9088,
       "title": "7 / 8 · 鲸跃金光",
       "style": 7
     },
@@ -85,7 +85,7 @@
       "clientH": 900,
       "canvasW": 1344,
       "canvasH": 756,
-      "brightSamples": 0,
+      "brightSamples": 60523,
       "title": "8 / 8 · 星落圣诞夜",
       "style": 8
     }
@@ -98,7 +98,7 @@
       "clientH": 844,
       "canvasW": 372,
       "canvasH": 279,
-      "brightSamples": 0,
+      "brightSamples": 2714,
       "title": "1 / 8 · 星光金愿",
       "style": 1
     },
@@ -109,7 +109,7 @@
       "clientH": 844,
       "canvasW": 372,
       "canvasH": 279,
-      "brightSamples": 0,
+      "brightSamples": 422,
       "title": "4 / 8 · 一笔霜线",
       "style": 4
     },
@@ -120,12 +120,10 @@
       "clientH": 844,
       "canvasW": 372,
       "canvasH": 279,
-      "brightSamples": 0,
+      "brightSamples": 6216,
       "title": "8 / 8 · 星落圣诞夜",
       "style": 8
     }
   ],
-  "errors": [
-    "pageerror:scenes[cur] is not a function"
-  ]
+  "errors": []
 }
