@@ -8,7 +8,7 @@
       "clientH": 900,
       "canvasW": 1344,
       "canvasH": 756,
-      "brightSamples": 23711,
+      "brightSamples": 23657,
       "title": "1 / 8 · 星光金愿",
       "style": 1
     },
@@ -19,7 +19,7 @@
       "clientH": 900,
       "canvasW": 1344,
       "canvasH": 756,
-      "brightSamples": 25211,
+      "brightSamples": 25279,
       "title": "2 / 8 · 极光银铃",
       "style": 2
     },
@@ -30,7 +30,7 @@
       "clientH": 900,
       "canvasW": 1344,
       "canvasH": 756,
-      "brightSamples": 21829,
+      "brightSamples": 22123,
       "title": "3 / 8 · 星尘旋涡",
       "style": 3
     },
@@ -41,7 +41,7 @@
       "clientH": 900,
       "canvasW": 1344,
       "canvasH": 756,
-      "brightSamples": 3910,
+      "brightSamples": 3946,
       "title": "4 / 8 · 一笔霜线",
       "style": 4
     },
@@ -52,7 +52,7 @@
       "clientH": 900,
       "canvasW": 1344,
       "canvasH": 756,
-      "brightSamples": 5445,
+      "brightSamples": 5457,
       "title": "5 / 8 · 粉雪爱心",
       "style": 5
     },
@@ -63,7 +63,7 @@
       "clientH": 900,
       "canvasW": 1344,
       "canvasH": 756,
-      "brightSamples": 19305,
+      "brightSamples": 19297,
       "title": "6 / 8 · 雾凇诗码",
       "style": 6
     },
@@ -74,7 +74,7 @@
       "clientH": 900,
       "canvasW": 1344,
       "canvasH": 756,
-      "brightSamples": 9064,
+      "brightSamples": 9051,
       "title": "7 / 8 · 鲸跃金光",
       "style": 7
     },
@@ -85,7 +85,7 @@
       "clientH": 900,
       "canvasW": 1344,
       "canvasH": 756,
-      "brightSamples": 60518,
+      "brightSamples": 60550,
       "title": "8 / 8 · 星落圣诞夜",
       "style": 8
     }
@@ -97,8 +97,8 @@
       "scrollH": 844,
       "clientH": 844,
       "canvasW": 372,
-      "canvasH": 279,
-      "brightSamples": 2721,
+      "canvasH": 233,
+      "brightSamples": 1886,
       "title": "1 / 8 · 星光金愿",
       "style": 1
     },
@@ -108,8 +108,8 @@
       "scrollH": 844,
       "clientH": 844,
       "canvasW": 372,
-      "canvasH": 279,
-      "brightSamples": 428,
+      "canvasH": 233,
+      "brightSamples": 262,
       "title": "4 / 8 · 一笔霜线",
       "style": 4
     },
@@ -119,8 +119,8 @@
       "scrollH": 844,
       "clientH": 844,
       "canvasW": 372,
-      "canvasH": 279,
-      "brightSamples": 6216,
+      "canvasH": 233,
+      "brightSamples": 4643,
       "title": "8 / 8 · 星落圣诞夜",
       "style": 8
     }
