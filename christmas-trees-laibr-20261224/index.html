@@ -169,7 +169,7 @@ function star(x,y,r,color,spikes=5,a=1,flare=true){
     i?ctx.lineTo(Math.cos(ang)*rr,Math.sin(ang)*rr):ctx.moveTo(Math.cos(ang)*rr,Math.sin(ang)*rr);}
   ctx.closePath();ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=r*.9;ctx.fill();ctx.restore();
   glow(x,y,r*3.6,color,.85*a);
-  if(flare){const l=r*7*a;const g2=ctx.createLinearGradient(x-l,y,x+l,y);
+  if(flare){const l=r*3.3*a;const g2=ctx.createLinearGradient(x-l,y,x+l,y);
     g2.addColorStop(0,'rgba(255,255,255,0)');g2.addColorStop(.5,'rgba(255,255,255,.9)');g2.addColorStop(1,'rgba(255,255,255,0)');
     ctx.save();ctx.globalAlpha=.85*a;ctx.fillStyle=g2;ctx.fillRect(x-l,y-1.1*Math.max(1,r/14),l*2,2.2*Math.max(1,r/14));
     const g3=ctx.createLinearGradient(x,y-l,x,y+l);g3.addColorStop(0,'rgba(255,255,255,0)');g3.addColorStop(.5,'rgba(255,255,255,.85)');g3.addColorStop(1,'rgba(255,255,255,0)');
@@ -526,8 +526,15 @@ scenes[4]=function(dt,st){
     ctx.restore();
   }
   if(g>0){
-    particleCone(cx,top,bottom,maxW*g,st.cone,'#ffe5f2','#ff8fd1',1,g,t*.2);
+    particleCone(cx,top,bottom,maxW*g,st.cone,'#fff0f8','#ff9bd9',1,g,t*.2);
     ctx.save();ctx.globalCompositeOperation='lighter';
+    for(let k=0;k<5;k++){
+      const u=(k+1)/5.4,y=lerp(top+30,bottom,u),w=coneR(y,top,bottom,maxW)*g;
+      ctx.beginPath();ctx.moveTo(cx-w,y+22);ctx.quadraticCurveTo(cx,y+2,cx+w,y+22);
+      ctx.strokeStyle='#ffc2e6';ctx.lineWidth=3.4;ctx.shadowColor='#ff77c4';ctx.shadowBlur=18;
+      ctx.globalAlpha=.68*g;ctx.stroke();
+      for(let j=0;j<12;j++){const xx=cx-w+(2*w*j/11);glow(xx,y+14+Math.sin(j*.8)*5,5.5,'#ffd9f0',.55*g);}
+    }
     spiral(cx,top+10,bottom-8,maxW*g,2.6,'#ff69b8',.95*g,-t*.22,3.0);
     spiral(cx,top+10,bottom-8,maxW*g,2.6,'#fff0f8',.45*g,-t*.22+Math.PI,1.2);
     ctx.restore();
@@ -535,7 +542,7 @@ scenes[4]=function(dt,st){
     drawHeart(cx,top-10,26*g,'#ff5fb4',g);
     drawGift(cx,bottom-12,32*g,'#ff77b7','#fff2fa',g);
   }
-  const txtA=clamp((t-3.4)/1.2,0,1);
+  const txtA=clamp((t-2.3)/0.9,0,1);
   drawScript('Merry Christmas',clamp(visR-230,795,910),150,46,'#fff6fb',txtA,'center');
   const tx=clamp(visR-220,790,905);
   const lines=['To: 亲爱的你','愿这个冬天','有漫天细碎的星光','也有想要的温暖','我们重逢时','依旧是月夜与灯会'];
@@ -553,8 +560,8 @@ scenes[5]=function(dt,st){
   const cx=660,top=118,bottom=618,maxW=235,g=easeOut(t/3.2);
   // sweep light arc entrance
   if(t<1.3){ctx.save();ctx.globalCompositeOperation='lighter';
-    ctx.strokeStyle='#dff2ff';ctx.lineWidth=2;ctx.globalAlpha=1-t/1.3;
-    ctx.beginPath();ctx.arc(cx,bottom,maxW*1.2,Math.PI*.95,Math.PI*1.95);ctx.stroke();ctx.restore();}
+    ctx.strokeStyle='#dff2ff';ctx.lineWidth=2;ctx.globalAlpha=clamp(1-t/1.3,0,1);
+    ctx.beginPath();ctx.arc(cx,bottom,maxW*1.05,Math.PI*1.02,Math.PI*1.98);ctx.stroke();ctx.restore();}
   line(cx,bottom-45,cx,bottom+12,'#8c6248',12,.7*g);
   pineBranches(cx,top,bottom,maxW,13,'#d7e9ff',.95*g,'frost',g,88);
   particleCone(cx,top,bottom,maxW,st.cone,'#e8f5ff','#a7ccff',.45,g,t*.1);
@@ -710,14 +717,14 @@ scenes[7]=function(dt,st){
     ctx.beginPath();ctx.arc(x,y+f*(u-.4),3.4+r()*4.4,0,TAU);ctx.fill();ctx.restore();}
   star(cx,top-8,24,'#ffe39b',5,1,true);
   // snowman + gift boxes
-  drawSnowman(cx-120,bottom-38,34);
   drawGift(cx-85,bottom+14,46,pal.gift,'#f8d878');
   drawGift(cx+18,bottom+14,44,'#e8ae43','#f6e3a8');
   drawGift(cx+115,bottom+14,50,'#1d7a54','#f4d473');
-  // footer UI
-  const dotY=642;
+  drawSnowman(cx-145,bottom-18,36);
+  // footer UI (kept away from the bottom-left caption overlay)
   PALETTES.forEach((p,i)=>{
-    const x=leftX+8+i*26;ctx.save();ctx.beginPath();ctx.arc(x,dotY,i===(st.theme||0)?8:6,0,TAU);
+    const x=rightX-122+i*27,y=606;
+    ctx.save();ctx.beginPath();ctx.arc(x,y,i===(st.theme||0)?8:6,0,TAU);
     ctx.fillStyle=p.needle2;ctx.fill();ctx.strokeStyle=i===(st.theme||0)?'#fff':'rgba(255,255,255,.35)';
     ctx.lineWidth=i===(st.theme||0)?2:1;ctx.stroke();ctx.restore();
   });
@@ -777,7 +784,7 @@ function frame(now){
   if(auto){autoTimer+=dt;if(autoTimer>11){autoTimer=0;select(cur+1,false);}}
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,SW,SH);ctx.fillStyle='#02050c';ctx.fillRect(0,0,SW,SH);
   ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*offX,dpr*offY);
-  const st=initOnce(cur);scenes[cur](dt,st);
+  window.__dbg={t:t,cur:cur,dt:dt};const st=initOnce(cur);scenes[cur](dt,st);
   // floating click labels
   for(let i=clicks.length-1;i>=0;i--){const c=clicks[i];c.age+=dt;
     if(c.age>2.2){clicks.splice(i,1);continue;}
