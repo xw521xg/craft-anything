@@ -1,0 +1,29 @@
+=== START 2026-12-24 04:51:25 UTC VID= 7719086406894669071
+GET api_douyin_wtf: https://api.douyin.wtf/api?url=https://www.douyin.com/video/7719086406894669071&minimal=false -> 404 ct=application/json len=170 loc=
+[api_douyin_wtf] snippet: {"success": false, "data": null, "error": {"code": "NOT_FOUND", "message": "The requested resource does not exist."}, "meta": {"request_id": "fb3ecfd8-acd2-444c-8fc5-6a08dc566ae5"}}
+[api_douyin_wtf] found 0 urls
+GET tikwm: https://www.tikwm.com/api/?url=https://www.douyin.com/video/7719086406894669071 -> 200 ct=application/json len=84 loc=
+[tikwm] snippet: {"code": -1, "msg": "Url parsing is failed! Please check url.", "processed_time": 0.1885}
+[tikwm] found 0 urls
+GET vvhan ERR: HTTPSConnectionPool(host='api.vvhan.com', port=443): Max retries exceeded with url: /api/douyin?url=https://www.douyin.com/video/7719086406894669071 (Caused by NameResolutionError("HTTPSConnection(host='api.vvhan.com', port=443): Failed to resolve 'api.vvhan.com' ([Errno -2] Name or service not known)"))
+GET pearktrue ERR: HTTPSConnectionPool(host='api.pearktrue.cn', port=443): Max retries exceeded with url: /api/douyin/?url=https://www.douyin.com/video/7719086406894669071 (Caused by NameResolutionError("HTTPSConnection(host='api.pearktrue.cn', port=443): Failed to resolve 'api.pearktrue.cn' ([Errno -2] Name or service not known)"))
+GET oioweb ERR: HTTPSConnectionPool(host='api.oioweb.cn', port=443): Max retries exceeded with url: /api/common/DouyinVideo?url=https://www.douyin.com/video/7719086406894669071 (Caused by ConnectTimeoutError(<HTTPSConnection(host='api.oioweb.cn', port=443) at 0x7f85605f0190>, 'Connection to api.oioweb.cn timed out. (connect timeout=35)'))
+GET tenapi: https://tenapi.cn/v2/douyin?url=https://www.douyin.com/video/7719086406894669071 -> 502 ct=text/html; charset=UTF-8 len=6379 loc=
+GET zacao_get: https://video.zacao.top/api/parse?text=https://v.douyin.com/ioyXFJT8oAI/ -> 405 ct=text/html; charset=utf-8 len=153 loc=
+GET dyxhs: https://dyxhsdownloader.com/api/download?source=https://v.douyin.com/ioyXFJT8oAI/&kind=video -> 200 ct=video/mp4 len=37588269 loc=
+POST zacao_post_short -> 401 len=119
+[zacao_post_short] snippet: {"code": 401, "data": null, "message": "缺少 API Key，请在 Header 携带 X-API-Key", "succ": false}
+[zacao_post_short] found 0 urls
+POST zacao_post_full -> 401 len=119
+[zacao_post_full] snippet: {"code": 401, "data": null, "message": "缺少 API Key，请在 Header 携带 X-API-Key", "succ": false}
+[zacao_post_full] found 0 urls
+POST zacao_post_v2 -> 401 len=119
+[zacao_post_v2] snippet: {"code": 401, "data": null, "message": "缺少 API Key，请在 Header 携带 X-API-Key", "succ": false}
+[zacao_post_v2] found 0 urls
+a_bogus detail -> 403 len= 46 cookies= [] body= Blocked by ArgusSecurityPlugin Uifid Not Found
+abogus json err Expecting value: line 1 column 1 (char 0)
+snssdk detail -> 200 len= 0 body= 
+yt-dlp rc= 1 stdout= null
+ stderr= ERROR: [Douyin] 7719086406894669071: Fresh cookies (not necessarily logged in) are needed
+
+ALL RESOLVERS FAILED
