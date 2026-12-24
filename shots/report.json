@@ -8,8 +8,13 @@
       "clientH": 900,
       "canvasW": 1344,
       "canvasH": 756,
-      "brightSamples": 23805,
+      "brightSamples": 23665,
       "title": "1 / 8 · 星光金愿",
+      "dbg": {
+        "t": 3.8831999999999933,
+        "cur": 0,
+        "dt": 0.033300000000000184
+      },
       "style": 1
     },
     {
@@ -19,8 +24,13 @@
       "clientH": 900,
       "canvasW": 1344,
       "canvasH": 756,
-      "brightSamples": 25311,
+      "brightSamples": 25239,
       "title": "2 / 8 · 极光银铃",
+      "dbg": {
+        "t": 3.8830999999999958,
+        "cur": 1,
+        "dt": 0.03330000000000109
+      },
       "style": 2
     },
     {
@@ -30,8 +40,13 @@
       "clientH": 900,
       "canvasW": 1344,
       "canvasH": 756,
-      "brightSamples": 21835,
+      "brightSamples": 21883,
       "title": "3 / 8 · 星尘旋涡",
+      "dbg": {
+        "t": 3.8664999999999976,
+        "cur": 2,
+        "dt": 0.033299999999999275
+      },
       "style": 3
     },
     {
@@ -41,8 +56,13 @@
       "clientH": 900,
       "canvasW": 1344,
       "canvasH": 756,
-      "brightSamples": 3917,
+      "brightSamples": 3905,
       "title": "4 / 8 · 一笔霜线",
+      "dbg": {
+        "t": 3.866499999999998,
+        "cur": 3,
+        "dt": 0.016700000000000728
+      },
       "style": 4
     },
     {
@@ -52,8 +72,13 @@
       "clientH": 900,
       "canvasW": 1344,
       "canvasH": 756,
-      "brightSamples": 5170,
+      "brightSamples": 1604,
       "title": "5 / 8 · 粉雪爱心",
+      "dbg": {
+        "t": 1.4500000000000004,
+        "cur": 4,
+        "dt": 0.05
+      },
       "style": 5
     },
     {
@@ -63,8 +88,13 @@
       "clientH": 900,
       "canvasW": 1344,
       "canvasH": 756,
-      "brightSamples": 19295,
+      "brightSamples": 19311,
       "title": "6 / 8 · 雾凇诗码",
+      "dbg": {
+        "t": 3.933200000000008,
+        "cur": 5,
+        "dt": 0.03340000000000873
+      },
       "style": 6
     },
     {
@@ -74,8 +104,13 @@
       "clientH": 900,
       "canvasW": 1344,
       "canvasH": 756,
-      "brightSamples": 9088,
+      "brightSamples": 9044,
       "title": "7 / 8 · 鲸跃金光",
+      "dbg": {
+        "t": 3.8331999999999886,
+        "cur": 6,
+        "dt": 0.01669999999999709
+      },
       "style": 7
     },
     {
@@ -85,8 +120,13 @@
       "clientH": 900,
       "canvasW": 1344,
       "canvasH": 756,
-      "brightSamples": 60523,
+      "brightSamples": 60517,
       "title": "8 / 8 · 星落圣诞夜",
+      "dbg": {
+        "t": 3.882899999999992,
+        "cur": 7,
+        "dt": 0.0335
+      },
       "style": 8
     }
   ],
@@ -98,8 +138,13 @@
       "clientH": 844,
       "canvasW": 372,
       "canvasH": 279,
-      "brightSamples": 2714,
+      "brightSamples": 2716,
       "title": "1 / 8 · 星光金愿",
+      "dbg": {
+        "t": 3.5331999999999923,
+        "cur": 0,
+        "dt": 0.01669999999999709
+      },
       "style": 1
     },
     {
@@ -109,8 +154,13 @@
       "clientH": 844,
       "canvasW": 372,
       "canvasH": 279,
-      "brightSamples": 422,
+      "brightSamples": 424,
       "title": "4 / 8 · 一笔霜线",
+      "dbg": {
+        "t": 3.499899999999989,
+        "cur": 3,
+        "dt": 0.01669999999999709
+      },
       "style": 4
     },
     {
@@ -120,8 +170,13 @@
       "clientH": 844,
       "canvasW": 372,
       "canvasH": 279,
-      "brightSamples": 6216,
+      "brightSamples": 6217,
       "title": "8 / 8 · 星落圣诞夜",
+      "dbg": {
+        "t": 3.4831999999999943,
+        "cur": 7,
+        "dt": 0.016600000000005822
+      },
       "style": 8
     }
   ],
