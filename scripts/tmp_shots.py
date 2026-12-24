@@ -21,8 +21,8 @@ with sync_playwright() as p:
         m = page.evaluate("""() => {
           const d=document.documentElement, c=document.getElementById('cv');
           const g=c.getContext('2d'), img=g.getImageData(0,0,c.width,c.height).data;
-          let bright=0; for(let k=0;k<img.length;k+=64){ if(img[k]+img[k+1]+img[k+2]>90) bright++; }
-          return {scrollW:d.scrollWidth, clientW:d.clientWidth, scrollH:d.scrollHeight, clientH:d.clientHeight,
+          let bright=0, sum=0, n=0; for(let k=0;k<img.length;k+=64){ sum+=img[k]+img[k+1]+img[k+2]; n++; if(img[k]+img[k+1]+img[k+2]>90) bright++; }
+          return {meanRGB:Math.round(sum/n), scrollW:d.scrollWidth, clientW:d.clientWidth, scrollH:d.scrollHeight, clientH:d.clientHeight,
                   canvasW:c.width, canvasH:c.height, brightSamples:bright, title:document.getElementById('capTitle').innerText};
         }""")
         m["style"] = i + 1
@@ -35,8 +35,8 @@ with sync_playwright() as p:
         m = page.evaluate("""() => {
           const d=document.documentElement, c=document.getElementById('cv');
           const g=c.getContext('2d'), img=g.getImageData(0,0,c.width,c.height).data;
-          let bright=0; for(let k=0;k<img.length;k+=64){ if(img[k]+img[k+1]+img[k+2]>90) bright++; }
-          return {scrollW:d.scrollWidth, clientW:d.clientWidth, scrollH:d.scrollHeight, clientH:d.clientHeight,
+          let bright=0, sum=0, n=0; for(let k=0;k<img.length;k+=64){ sum+=img[k]+img[k+1]+img[k+2]; n++; if(img[k]+img[k+1]+img[k+2]>90) bright++; }
+          return {meanRGB:Math.round(sum/n), scrollW:d.scrollWidth, clientW:d.clientWidth, scrollH:d.scrollHeight, clientH:d.clientHeight,
                   canvasW:c.width, canvasH:c.height, brightSamples:bright, title:document.getElementById('capTitle').innerText};
         }""")
         m["style"] = i + 1
