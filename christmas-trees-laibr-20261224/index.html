@@ -767,7 +767,7 @@ function resize(){
   cv.width=Math.round(SW*dpr);cv.height=Math.round(SH*dpr);
   // cover: fill stage, keep 1280x720 scene centered
   // mobile: contain the 16:9 scene so UI overlays never crop it; desktop: cover
-  scale=SW<640?Math.min(SW/VW,SH/VH):Math.max(SW/VW,SH/VH);
+  scale=SW<640?Math.min(SW/VW,SH/VH)*.82:Math.max(SW/VW,SH/VH);
   offX=(SW-VW*scale)/2;offY=(SH-VH*scale)/2;
   visL=(0-offX)/scale;visR=(SW-offX)/scale;
 }
