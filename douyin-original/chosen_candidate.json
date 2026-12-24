@@ -1,0 +1,91 @@
+{
+  "url": "https://v3-web-prime.douyinvod.com/video/tos/cn/tos-cn-vd-0026c000-ce/oA9AeCINeLGA7ugpFnAzLa8JeZ8AHVABSoRxJq/media-video-avc1/?a=6383&ch=0&cr=8&dr=0&er=1&lr=default&cd=0%7C0%7C0%7C3&cv=1&br=1766&bt=1766&cs=0&ds=6&mime_type=video_mp4&qs=12&rc=MzM6ODo0aTg2NTg1ZzNoZ0BpanQ7dnA5cmg5ZTMzbGkzNEAtMy0xXzQ0NTIxYy8tYy0yYSNjbWdgMmQ0ZXFhLS1kLWJzcw%3D%3D&btag=c0000e00030000&cquery=101s_100o&dy_q=1798087531&expire=1798174360&l=20261224124530CD7105562D9E7A0D85B5&ply_type=4&policy=4&signature=135672caeea01dcdcba9319692e3bd62&tk=webid&webid=c4a29131752d59acb78af076c3dbdd52744118e38e80b4b96439ef1e20799db0b89ddc8918195fc41b900963e7b44d09d3e4b6027040ab10deaf3d9c9ce4d6013bbe113562c9ed4446acb8fa486e72c43a8bbc18c904efbd8fe1246360c1a06b6099741e4d843e6ef7ea9bcfdfa1af8d376cbcec33af6d57b2dd3b3cc5d2041d821b3a30ea74e97db3795cb3398e50d81238e9806252b89f44d29cf81ff0de05-f93f70c75f6948e23f4164e5ebf715b2&fid=ca83588dc13050a8a7e6caed95f62a32",
+  "probe": {
+    "streams": [
+      {
+        "index": 0,
+        "codec_name": "h264",
+        "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+        "profile": "High",
+        "codec_type": "video",
+        "codec_tag_string": "avc1",
+        "codec_tag": "0x31637661",
+        "width": 576,
+        "height": 1024,
+        "coded_width": 576,
+        "coded_height": 1024,
+        "has_b_frames": 2,
+        "sample_aspect_ratio": "1:1",
+        "display_aspect_ratio": "9:16",
+        "pix_fmt": "yuv420p",
+        "level": 31,
+        "color_range": "tv",
+        "color_space": "bt709",
+        "color_transfer": "bt709",
+        "color_primaries": "bt709",
+        "chroma_location": "left",
+        "field_order": "progressive",
+        "refs": 1,
+        "is_avc": "true",
+        "nal_length_size": "4",
+        "id": "0x2",
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "30/1",
+        "time_base": "1/15360",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration_ts": 6596608,
+        "duration": "429.466667",
+        "bit_rate": "926713",
+        "bits_per_raw_sample": "8",
+        "extradata_size": 48,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "Bento4 Video Handler",
+          "vendor_id": "[0][0][0][0]"
+        }
+      }
+    ],
+    "format": {
+      "filename": "douyin-original/candidates/cand_2.mp4",
+      "nb_streams": 1,
+      "nb_programs": 0,
+      "nb_stream_groups": 0,
+      "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+      "format_long_name": "QuickTime / MOV",
+      "start_time": "0.000000",
+      "duration": "429.466667",
+      "size": "97082972",
+      "bit_rate": "1808437",
+      "probe_score": 100,
+      "tags": {
+        "major_brand": "isom",
+        "minor_version": "512",
+        "compatible_brands": "isomiso2avc1mp41iso5",
+        "comment": "vid:v1e00fgi0000dbt6he7og65mcsj8pqfg",
+        "encoder": "Lavf58.76.100"
+      }
+    }
+  }
+}
