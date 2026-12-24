@@ -776,7 +776,7 @@ function resize(){
   visL=(0-offX)/scale;visR=(SW-offX)/scale;
 }
 function select(i,resetTimer=true){
-  cur=(i+8)%8;t=0;bursts=[];clicks=[];
+  cur=(i+8)%8;t=0;bursts=[];clicks=[];window.__draws=[];
   const st=initOnce(cur);if(cur===7){st.bless=0;st.lowG=0;}
   [...tabsEl.children].forEach((b,k)=>{b.classList.toggle('active',k===cur);b.setAttribute('aria-selected',k===cur?'true':'false');});
   capTitle.textContent=`${cur+1} / 8 · ${STYLES[cur].name}`;
