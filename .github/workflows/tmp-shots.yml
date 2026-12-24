@@ -22,7 +22,9 @@ jobs:
           python3 -m pip install -q playwright pillow
           python3 -m playwright install --with-deps chromium
       - name: Capture screenshots
-        run: python3 scripts/tmp_shots.py
+        run: |
+          mkdir -p shots
+          python3 scripts/tmp_shots.py 2>&1 | tee shots/run.log || true
       - name: Commit
         if: always()
         run: |
